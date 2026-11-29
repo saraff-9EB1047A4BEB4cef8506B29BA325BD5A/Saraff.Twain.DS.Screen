@@ -91,9 +91,11 @@ dotnet test tests\Saraff.Twain.DS.Screen.IntegrationTests -c Release `
 ```
 
 `eng\integration-test.ps1 -Install` installs the built x64 MSI first. The UI
-test also requires `SARAFF_SCREEN_DS_UI_TESTS=1`. With Screen DS 2.0.4 or newer
+test also requires `SARAFF_SCREEN_DS_UI_TESTS=1`. With the net8 2.0.4 variant
 installed, the installed-source suite reports 22 passing tests and 1 skipped
-(the opt-in UI test). The two strict checks
+(the opt-in UI test). With the net48 variant it reports 21 passing and 2
+skipped: the opt-in UI test and the net8 runtimeconfig check, which does not
+apply to the .NET Framework payload. The two strict checks
 (`Dsm_SetupFileXferDoesNotOverwriteStandardBuffer` and
 `Dsm_ImageInfoUsesStandardTwainFieldOrder`) skip automatically on older installs
 and run on 2.0.4+. See `docs\twain-2.4-compliance.md` for the requirement-to-test

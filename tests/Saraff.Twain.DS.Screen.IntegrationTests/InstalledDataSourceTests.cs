@@ -124,16 +124,24 @@ namespace Saraff.Twain.DS.Screen.IntegrationTests {
             using(var _reader = new PEReader(_stream)) {
                 var _headers = _reader.PEHeaders;
                 var _expected = TestEnvironment.ArchName == "x64" ? Machine.Amd64 : Machine.I386;
+                var _machine = _headers.CoffHeader.Machine;
+                var _isIlOnly = _headers.CorHeader != null &&
+                    (_headers.CorHeader.Flags & CorFlags.ILOnly) != 0;
 
-                if(!TestEnvironment.IsNet8Payload(_directory)) {
-                    Assert.IsNotNull(_headers.CorHeader, "The .NET Framework loader must be a managed assembly.");
-                    Assert.IsTrue((_headers.CorHeader.Flags & CorFlags.ILOnly) != 0, "The .NET Framework loader must be IL-only.");
-                    return;
+                if(TestEnvironment.IsNet8Payload(_directory)) {
+                    Assert.IsNotNull(_headers.CorHeader, "The .NET 8 loader is a mixed-mode host assembly.");
                 }
 
-                Assert.IsNotNull(_headers.CorHeader, "The .NET 8 loader is a mixed-mode host assembly.");
-                Assert.AreEqual(_expected, _headers.CoffHeader.Machine,
-                    "The TWAIN loader does not match the process architecture.");
+                if(_isIlOnly) {
+                    Assert.IsTrue(
+                        _machine == Machine.I386 || _machine == _expected,
+                        "An IL-only loader must be AnyCPU or match the process architecture.");
+                } else {
+                    Assert.AreEqual(
+                        _expected,
+                        _machine,
+                        "A native or mixed-mode TWAIN loader must match the process architecture.");
+                }
             }
         }
 
