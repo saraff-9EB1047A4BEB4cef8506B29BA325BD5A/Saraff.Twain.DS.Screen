@@ -36,8 +36,8 @@ using IoC = Saraff.Twain.DS.IoC;
 // Можно задать все значения или принять номера сборки и редакции по умолчанию 
 // используя "*", как показано ниже:
 // [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("2.0.2.0")]
-[assembly: AssemblyFileVersion("2.0.2.0")]
+[assembly: AssemblyVersion("2.0.3.0")]
+[assembly: AssemblyFileVersion("2.0.3.0")]
 
 [assembly: DataSource(
     typeof(Saraff.Twain.DS.Screen.ScreenDataSource),

@@ -14,7 +14,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
     <PackageReference Include="MSTest.TestAdapter" Version="3.6.4" />
     <PackageReference Include="MSTest.TestFramework" Version="3.6.4" />
-    <PackageReference Include="Saraff.Twain.DS" Version="1.2.0" />
+    <PackageReference Include="Saraff.Twain.DS" Version="1.2.1" />
   </ItemGroup>
 
   <ItemGroup>

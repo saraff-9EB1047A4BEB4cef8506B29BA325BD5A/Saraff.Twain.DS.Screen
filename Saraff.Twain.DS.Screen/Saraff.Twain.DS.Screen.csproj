@@ -20,8 +20,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Saraff.Twain.DS" Version="1.2.0" />
-    <PackageReference Include="Saraff.Twain.DS.BitmapSource" Version="2.1.0" />
+    <PackageReference Include="Saraff.Twain.DS" Version="1.2.1" />
+    <PackageReference Include="Saraff.Twain.DS.BitmapSource" Version="2.1.1" />
     <PackageReference Include="Saraff.IoC" Version="2.0.0" />
   </ItemGroup>
 

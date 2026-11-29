@@ -5,7 +5,7 @@
 **Current release:** [github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.Screen/releases/latest](https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.Screen/releases/latest)
 
 TWAIN Data Source that exposes the screen as a scanner. The project is built on
-`Saraff.Twain.DS 1.2.0`, `Saraff.Twain.DS.BitmapSource 2.1.0`, and
+`Saraff.Twain.DS 1.2.1`, `Saraff.Twain.DS.BitmapSource 2.1.1`, and
 `Saraff.IoC 2.0.0`.
 
 ## Supported matrix
@@ -88,13 +88,13 @@ and their SHA-256 checksums. The tag must match `AssemblyVersion` in
 version in `installer\ScreenDS.wxs`; `eng\verify-version.ps1` enforces this.
 
 ```powershell
-git tag v2.0.2
-git push origin v2.0.2
+git tag v2.0.3
+git push origin v2.0.3
 ```
 
 ## Loaders and net8 runtimeconfig
 
-`eng\fetch-saraff-loaders.ps1` downloads the official `v1.2.0` archives and
+`eng\fetch-saraff-loaders.ps1` downloads the official `v1.2.1` archives and
 verifies their SHA-256 hashes. For net8 it adds
 `Microsoft.WindowsDesktop.App 8.0.0` to
 `Saraff.Twain.DSX_{arch}.runtimeconfig.json`; the released file only declares
@@ -138,10 +138,6 @@ For net48 the same values can be placed in `Saraff.Twain.DS.dll.config`
   `FileNotFoundException` from `DS_Entry`. The `net8` variant uses
   `Saraff.Twain.DSX_{arch}.deps.json`/`.runtimeconfig.json` and does not require
   GAC registration.
-- `Saraff.Twain.DS.Screen` works around two `Saraff.Twain.DS` 1.2.0 defects that
-  corrupt the host heap during a scan: native transfer returned a locked data
-  pointer instead of a global memory handle, and the handler identity was
-  disposed twice (explicitly and by the IoC container) on `MSG_CLOSEDS`.
 - The MSI uses the legacy UpgradeCodes so 1.0.x installations are removed by a
   major upgrade.
 - Runtime selection happens before MSI costing, so only the selected payload is

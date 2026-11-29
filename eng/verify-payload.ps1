@@ -50,6 +50,24 @@ if(-not $screenVersionMatch.Success) {
 }
 $screenVersion = $screenVersionMatch.Groups[1].Value
 
+$projectFile = Join-Path $repoRoot 'Saraff.Twain.DS.Screen\Saraff.Twain.DS.Screen.csproj'
+function Get-PackageVersion([string]$name) {
+    $match = [regex]::Match(
+        (Get-Content -LiteralPath $projectFile -Raw),
+        "PackageReference Include=`"$([regex]::Escape($name))`" Version=`"([^`"]+)`"")
+    if(-not $match.Success) {
+        throw "PackageReference '$name' was not found in $projectFile."
+    }
+    $version = $match.Groups[1].Value
+    if(($version -split '\.').Count -eq 3) {
+        $version += '.0'
+    }
+    return $version
+}
+
+$frameworkVersion = Get-PackageVersion 'Saraff.Twain.DS'
+$bitmapSourceVersion = Get-PackageVersion 'Saraff.Twain.DS.BitmapSource'
+
 $dsFiles = @(Get-ChildItem -LiteralPath $Path -File -Filter '*.ds')
 if($dsFiles.Count -ne 1) {
     throw "Expected exactly one .ds file, found $($dsFiles.Count)."
@@ -104,9 +122,9 @@ if($unexpected.Count -gt 0) {
     throw "Unexpected build/debug artifact in payload: $($unexpected[0].FullName)"
 }
 
-Assert-Version 'Saraff.Twain.DS.dll' '1.2.0.0'
+Assert-Version 'Saraff.Twain.DS.dll' $frameworkVersion
 Assert-Version 'Saraff.IoC.dll' '2.0.0.0'
-Assert-Version 'Saraff.Twain.DS.BitmapSource.dll' '2.1.0.0'
+Assert-Version 'Saraff.Twain.DS.BitmapSource.dll' $bitmapSourceVersion
 Assert-Version 'Saraff.Twain.DS.Screen.dll' $screenVersion
 
 Write-Host "Payload verified: $Runtime-$Arch"

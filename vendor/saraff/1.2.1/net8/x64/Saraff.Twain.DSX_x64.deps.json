@@ -6,14 +6,14 @@
   "compilationOptions": {},
   "targets": {
     "net8.0": {
-      "Saraff.Twain.DSX_x86/1.0.0": {
+      "Saraff.Twain.DSX_x64/1.0.0": {
         "dependencies": {
           "Microsoft.Bcl.AsyncInterfaces": "8.0.0.0",
           "Saraff.IoC": "2.0.0.0",
-          "Saraff.Twain.DS": "1.2.0.0"
+          "Saraff.Twain.DS": "1.2.1.0"
         },
         "runtime": {
-          "Saraff.Twain.DSX_x86.ds": {}
+          "Saraff.Twain.DSX_x64.ds": {}
         }
       },
       "Microsoft.Bcl.AsyncInterfaces/8.0.0.0": {
@@ -32,11 +32,11 @@
           }
         }
       },
-      "Saraff.Twain.DS/1.2.0.0": {
+      "Saraff.Twain.DS/1.2.1.0": {
         "runtime": {
           "Saraff.Twain.DS.dll": {
-            "assemblyVersion": "1.2.0.0",
-            "fileVersion": "1.2.0.0"
+            "assemblyVersion": "1.2.1.0",
+            "fileVersion": "1.2.1.0"
           }
         },
         "resources": {
@@ -48,7 +48,7 @@
     }
   },
   "libraries": {
-    "Saraff.Twain.DSX_x86/1.0.0": {
+    "Saraff.Twain.DSX_x64/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
@@ -63,7 +63,7 @@
       "serviceable": false,
       "sha512": ""
     },
-    "Saraff.Twain.DS/1.2.0.0": {
+    "Saraff.Twain.DS/1.2.1.0": {
       "type": "reference",
       "serviceable": false,
       "sha512": ""

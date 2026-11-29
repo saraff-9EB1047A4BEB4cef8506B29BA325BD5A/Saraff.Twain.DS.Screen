@@ -1,7 +1,7 @@
 ﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="Saraff Screen DS"
            Manufacturer="SARAFF"
-           Version="2.0.2"
+           Version="2.0.3"
            Language="1033"
            UpgradeCode="$(var.UpgradeCode)"
            Scope="perMachine"
@@ -35,7 +35,7 @@
 
     <StandardDirectory Id="TARGETDIR">
       <Directory Id="GlobalAssemblyCache" Name="GlobalAssemblyCache">
-        <Component Id="cmpGacNet48Framework" Guid="{5818A8D2-736A-48F4-8E41-5625B9092D2B}" Condition="RUNTIME=&quot;net48&quot;">
+        <Component Id="cmpGacNet48Framework" Guid="{9421EDC0-50C5-478C-98E7-01D08BD05AD5}" Condition="RUNTIME=&quot;net48&quot;">
           <File Id="filGacNet48Framework" Source="$(var.PayloadNet48)\Saraff.Twain.DS.dll" KeyPath="yes" Assembly=".net" />
         </Component>
         <Component Id="cmpGacNet48IoC" Guid="{114D76B2-E58C-4953-BCC1-1881DB7D8ADE}" Condition="RUNTIME=&quot;net48&quot;">
@@ -70,7 +70,7 @@
         <RegistryKey Root="HKLM" Key="SOFTWARE\SARAFF\ScreenDS\$(var.Arch)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
           <RegistryValue Name="net48" Type="string" Value="1" KeyPath="yes" />
           <RegistryValue Name="Arch" Type="string" Value="$(var.Arch)" />
-          <RegistryValue Name="Version" Type="string" Value="2.0.2" />
+          <RegistryValue Name="Version" Type="string" Value="2.0.3" />
         </RegistryKey>
       </Component>
     </ComponentGroup>
@@ -113,7 +113,7 @@
         <RegistryKey Root="HKLM" Key="SOFTWARE\SARAFF\ScreenDS\$(var.Arch)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
           <RegistryValue Name="net8" Type="string" Value="1" KeyPath="yes" />
           <RegistryValue Name="Arch" Type="string" Value="$(var.Arch)" />
-          <RegistryValue Name="Version" Type="string" Value="2.0.2" />
+          <RegistryValue Name="Version" Type="string" Value="2.0.3" />
         </RegistryKey>
       </Component>
     </ComponentGroup>
