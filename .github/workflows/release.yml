@@ -1,0 +1,98 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            installer/extensions
+            vendor/saraff
+          key: deps-${{ runner.os }}-${{ hashFiles('dotnet-tools.json', '**/*.csproj', 'eng/fetch-saraff-loaders.ps1', 'eng/fetch-wix-extensions.ps1') }}
+          restore-keys: |
+            deps-${{ runner.os }}-
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      - name: Verify version
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File eng\verify-version.ps1 -Version $env:GITHUB_REF_NAME
+
+      - name: Test
+        run: dotnet test Saraff.Twain.DS.Screen/Saraff.Twain.DS.Screen.sln -c Release --nologo
+
+      - name: Build payloads and installers
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File eng\build-all.ps1
+
+      - name: Generate release notes
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:GITHUB_REF_NAME -replace '^v', ''
+
+          $rows = @(Get-ChildItem -LiteralPath 'artifacts\msi' -Filter '*.msi' | Sort-Object Name | ForEach-Object {
+              $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
+              "| $($_.Name) | $hash |"
+          })
+
+          $notes = @(
+              '## Saraff Screen DS ' + $version
+              ''
+              'TWAIN Data Source that exposes the screen as a scanner.'
+              ''
+              '### Installers'
+              ''
+              '| File | SHA-256 |'
+              '|---|---|'
+          ) + $rows + @(
+              ''
+              'The MSI requires the Microsoft Visual C++ 2015-2022 Redistributable (x86/x64)',
+              'and either .NET Framework 4.8 or the .NET 8 Desktop Runtime, depending on the',
+              'runtime selected in the installer.'
+              ''
+              'See the [README](' + $env:GITHUB_SERVER_URL + '/' + $env:GITHUB_REPOSITORY + '#installer-notes)',
+              'for installer notes and known limitations.'
+          )
+
+          [System.IO.File]::WriteAllLines(
+              (Join-Path $PWD 'artifacts\release-notes.md'),
+              $notes,
+              (New-Object System.Text.UTF8Encoding($false)))
+          Write-Host 'Release notes:'
+          Get-Content -LiteralPath 'artifacts\release-notes.md'
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Saraff Screen DS ${{ github.ref_name }}
+          body_path: artifacts/release-notes.md
+          files: artifacts/msi/*.msi
+          fail_on_unmatched_files: true

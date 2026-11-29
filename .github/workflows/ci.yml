@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  build:
+    name: Build, test, and package
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            installer/extensions
+            vendor/saraff
+          key: deps-${{ runner.os }}-${{ hashFiles('dotnet-tools.json', '**/*.csproj', 'eng/fetch-saraff-loaders.ps1', 'eng/fetch-wix-extensions.ps1') }}
+          restore-keys: |
+            deps-${{ runner.os }}-
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      - name: Test
+        run: dotnet test Saraff.Twain.DS.Screen/Saraff.Twain.DS.Screen.sln -c Release --nologo
+
+      - name: Build payloads and installers
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File eng\build-all.ps1
+
+      - name: Upload MSI installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: msi
+          path: artifacts/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14

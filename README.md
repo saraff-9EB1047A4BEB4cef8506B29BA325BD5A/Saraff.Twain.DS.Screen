@@ -1,5 +1,9 @@
 # Saraff Screen DS
 
+[![CI](https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.Screen/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.Screen/actions/workflows/ci.yml)
+
+**Current release:** [github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.Screen/releases/latest](https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.Screen/releases/latest)
+
 TWAIN Data Source that exposes the screen as a scanner. The project is built on
 `Saraff.Twain.DS 1.2.0`, `Saraff.Twain.DS.BitmapSource 2.1.0`, and
 `Saraff.IoC 2.0.0`.
@@ -28,7 +32,7 @@ runtime into its own TWAIN subdirectory, so the Source Manager sees exactly one
 
 ## Build
 
-Run the commands below from the repository root (the parent of this directory):
+Run the commands below from the repository root:
 
 ```powershell
 dotnet tool restore
@@ -70,6 +74,23 @@ categorized as `TWAIN-2.4`; screen-capture tests are categorized as
 `Integration` and become `Inconclusive` when no interactive desktop is
 available. See `docs\twain-2.4-compliance.md` for the requirement-to-test
 mapping and the items that require the TWAIN certification suite.
+
+## CI and releases
+
+`.github\workflows\ci.yml` builds, tests, and packages both MSIs on every push to
+`main` and on pull requests; the installers are uploaded as the `msi` workflow
+artifact.
+
+`.github\workflows\release.yml` runs when a `v<major>.<minor>.<patch>` tag is
+pushed. It runs the same build, then publishes a GitHub release with both MSIs
+and their SHA-256 checksums. The tag must match `AssemblyVersion` in
+`Saraff.Twain.DS.Screen\Properties\AssemblyInfo.cs` and the MSI `Package`
+version in `installer\ScreenDS.wxs`; `eng\verify-version.ps1` enforces this.
+
+```powershell
+git tag v2.0.0
+git push origin v2.0.0
+```
 
 ## Loaders and net8 runtimeconfig
 
