@@ -61,3 +61,40 @@ jobs:
           path: artifacts/msi/*.msi
           if-no-files-found: error
           retention-days: 14
+
+  integration:
+    name: Installed Data Source integration
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Download MSI installers
+        uses: actions/download-artifact@v4
+        with:
+          name: msi
+          path: artifacts/msi
+
+      - name: Install x64 .NET 8 Data Source
+        shell: powershell
+        run: |
+          $msi = Resolve-Path 'artifacts\msi\Saraff.Twain.DS.Screen.x64.msi'
+          $process = Start-Process msiexec.exe -ArgumentList @(
+            '/i', "`"$msi`"", '/qn', 'RUNTIME=net8', 'ARPNOMODIFY=1', '/norestart'
+          ) -Wait -PassThru
+          if (@(0, 3010) -notcontains $process.ExitCode) {
+            throw "msiexec failed with exit code $($process.ExitCode)"
+          }
+
+      - name: Run installed Data Source integration tests
+        env:
+          SARAFF_SCREEN_DS_REQUIRE_INSTALLED: '1'
+        run: dotnet test tests/Saraff.Twain.DS.Screen.IntegrationTests -c Release --nologo --filter "TestCategory=Installed"

@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Saraff.Twain.DS.Screen.Smok
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Saraff.Twain.DS.Screen.Tests", "..\tests\Saraff.Twain.DS.Screen.Tests\Saraff.Twain.DS.Screen.Tests.csproj", "{3471D646-461A-4CD3-8B7E-C75A7D5AD273}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Saraff.Twain.DS.Screen.IntegrationTests", "..\tests\Saraff.Twain.DS.Screen.IntegrationTests\Saraff.Twain.DS.Screen.IntegrationTests.csproj", "{83E6AE58-D651-40A6-9B09-66F485C8C126}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -59,6 +61,18 @@ Global
 		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Release|x64.Build.0 = Release|Any CPU
 		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Release|x86.ActiveCfg = Release|Any CPU
 		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Release|x86.Build.0 = Release|Any CPU
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Debug|Any CPU.Build.0 = Debug|x64
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Debug|x64.ActiveCfg = Debug|x64
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Debug|x64.Build.0 = Debug|x64
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Debug|x86.ActiveCfg = Debug|x64
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Debug|x86.Build.0 = Debug|x64
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Release|Any CPU.ActiveCfg = Release|x64
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Release|Any CPU.Build.0 = Release|x64
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Release|x64.ActiveCfg = Release|x64
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Release|x64.Build.0 = Release|x64
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Release|x86.ActiveCfg = Release|x64
+		{83E6AE58-D651-40A6-9B09-66F485C8C126}.Release|x86.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -66,5 +80,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{8AFE20AF-74AE-3999-CBF2-DC9CC38A72B8} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{43714C0D-B21A-400A-B532-B59BBC5C4A34} = {8AFE20AF-74AE-3999-CBF2-DC9CC38A72B8}
+		{83E6AE58-D651-40A6-9B09-66F485C8C126} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

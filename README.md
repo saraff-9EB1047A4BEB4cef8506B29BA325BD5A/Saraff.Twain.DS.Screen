@@ -1,11 +1,11 @@
-# Saraff Screen DS
+﻿# Saraff Screen DS
 
 [![CI](https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.Screen/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.Screen/actions/workflows/ci.yml)
 
 **Current release:** [github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.Screen/releases/latest](https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS.Screen/releases/latest)
 
 TWAIN Data Source that exposes the screen as a scanner. The project is built on
-`Saraff.Twain.DS 1.2.1`, `Saraff.Twain.DS.BitmapSource 2.1.1`, and
+`Saraff.Twain.DS 1.2.2`, `Saraff.Twain.DS.BitmapSource 2.1.2`, and
 `Saraff.IoC 2.0.0`.
 
 ## Supported matrix
@@ -59,7 +59,7 @@ powershell -ExecutionPolicy Bypass -File eng\smoke-test.ps1
 
 Outputs:
 
-- `artifacts\payload\{net48|net8}-{x86|x64}` — deployment payloads.
+- `artifacts\payload\{net48|net8}-{x86|x64}` вЂ” deployment payloads.
 - `artifacts\msi\Saraff.Twain.DS.Screen.x86.msi`
 - `artifacts\msi\Saraff.Twain.DS.Screen.x64.msi`
 
@@ -69,17 +69,43 @@ Outputs:
 dotnet test Saraff.Twain.DS.Screen\Saraff.Twain.DS.Screen.sln -c Release
 ```
 
-The test project targets `net48` and `net8.0-windows7.0`. TWAIN 2.4 coverage is
-categorized as `TWAIN-2.4`; screen-capture tests are categorized as
-`Integration` and become `Inconclusive` when no interactive desktop is
-available. See `docs\twain-2.4-compliance.md` for the requirement-to-test
-mapping and the items that require the TWAIN certification suite.
+The solution contains two test projects:
+
+- `tests\Saraff.Twain.DS.Screen.Tests` (net48 and net8.0-windows7.0) verifies
+  the Data Source contract in-process. TWAIN 2.4 coverage is categorized as
+  `TWAIN-2.4`; screen-capture tests are categorized as `Integration` and become
+  `Inconclusive` when no interactive desktop is available.
+- `tests\Saraff.Twain.DS.Screen.IntegrationTests` (x64, net8.0-windows) drives
+  the **installed** Data Source through the real TWAIN DSM: identity
+  enumeration and `OPENDS`, capability negotiation, `DAT_IMAGELAYOUT`,
+  native/memory/file transfer, feeder sequences, error/state semantics, the
+  Source UI (opt-in), and the installed payload layout/version/architecture.
+
+The integration tests report `Inconclusive` when the Data Source is not
+installed or the process is not 64-bit. For a strict certification run:
+
+```powershell
+$env:SARAFF_SCREEN_DS_REQUIRE_INSTALLED = '1'
+dotnet test tests\Saraff.Twain.DS.Screen.IntegrationTests -c Release `
+    --filter "TestCategory=Installed"
+```
+
+`eng\integration-test.ps1 -Install` installs the built x64 MSI first. The UI
+test also requires `SARAFF_SCREEN_DS_UI_TESTS=1`. With Screen DS 2.0.4 or newer
+installed, the installed-source suite reports 22 passing tests and 1 skipped
+(the opt-in UI test). The two strict checks
+(`Dsm_SetupFileXferDoesNotOverwriteStandardBuffer` and
+`Dsm_ImageInfoUsesStandardTwainFieldOrder`) skip automatically on older installs
+and run on 2.0.4+. See `docs\twain-2.4-compliance.md` for the requirement-to-test
+mapping and the certification findings.
 
 ## CI and releases
 
 `.github\workflows\ci.yml` builds, tests, and packages both MSIs on every push to
 `main` and on pull requests; the installers are uploaded as the `msi` workflow
-artifact.
+artifact. A separate `integration` job then installs the x64 .NET 8 MSI on the
+runner and runs the installed-source TWAIN tests with
+`SARAFF_SCREEN_DS_REQUIRE_INSTALLED=1`.
 
 `.github\workflows\release.yml` runs when a `v<major>.<minor>.<patch>` tag is
 pushed. It runs the same build, then publishes a GitHub release with both MSIs
@@ -88,13 +114,13 @@ and their SHA-256 checksums. The tag must match `AssemblyVersion` in
 version in `installer\ScreenDS.wxs`; `eng\verify-version.ps1` enforces this.
 
 ```powershell
-git tag v2.0.3
-git push origin v2.0.3
+git tag v2.0.4
+git push origin v2.0.4
 ```
 
 ## Loaders and net8 runtimeconfig
 
-`eng\fetch-saraff-loaders.ps1` downloads the official `v1.2.1` archives and
+`eng\fetch-saraff-loaders.ps1` downloads the official `v1.2.2` archives and
 verifies their SHA-256 hashes. For net8 it adds
 `Microsoft.WindowsDesktop.App 8.0.0` to
 `Saraff.Twain.DSX_{arch}.runtimeconfig.json`; the released file only declares
@@ -138,6 +164,9 @@ For net48 the same values can be placed in `Saraff.Twain.DS.dll.config`
   `FileNotFoundException` from `DS_Entry`. The `net8` variant uses
   `Saraff.Twain.DSX_{arch}.deps.json`/`.runtimeconfig.json` and does not require
   GAC registration.
+- The 1.2.0 transfer/identity workarounds were removed in 2.0.3 after
+  `Saraff.Twain.DS` 1.2.1 fixed the native transfer lock and the handler-identity
+  double dispose.
 - The MSI uses the legacy UpgradeCodes so 1.0.x installations are removed by a
   major upgrade.
 - Runtime selection happens before MSI costing, so only the selected payload is

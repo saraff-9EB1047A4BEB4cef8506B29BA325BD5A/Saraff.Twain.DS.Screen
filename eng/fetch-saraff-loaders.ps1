@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Version = '1.2.1',
+    [string]$Version = '1.2.2',
     [string]$Destination
 )
 
@@ -15,23 +15,23 @@ $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) "saraff-loaders-$Version
 $artifacts = @(
     @{
         Runtime = 'net48'; Arch = 'x64'
-        File = 'Saraff.Twain.DS-1.2.1-net48-x64.zip'
-        Hash = '117b2305f7908d578b5a03f53a432eb80364ea22dcf0f03af8e1f6035dedbaf0'
+        File = 'Saraff.Twain.DS-1.2.2-net48-x64.zip'
+        Hash = 'fa615bced09b8c080d0e02a43bf17c11a62a6673d5aecf536c21adb6a5496770'
     },
     @{
         Runtime = 'net48'; Arch = 'x86'
-        File = 'Saraff.Twain.DS-1.2.1-net48-x86.zip'
-        Hash = '5fee051153ca57a1586150239413c4f007210bf850c5d9488a38e5a964e44ceb'
+        File = 'Saraff.Twain.DS-1.2.2-net48-x86.zip'
+        Hash = '0f4db1b1dea3f00411e702cc4de76117004abf4b79c7245846d0b1dfca1a7b73'
     },
     @{
         Runtime = 'net8'; Arch = 'x64'
-        File = 'Saraff.Twain.DS-1.2.1-net8-x64.zip'
-        Hash = '4be11e47de25d1fa1fca35487c478061593b52683daea9204c769e6d27b1fada'
+        File = 'Saraff.Twain.DS-1.2.2-net8-x64.zip'
+        Hash = '51b87c292cbaba91951da1c877d7890440b8fabf46ff9ea1ebcd5b84f02ad3c4'
     },
     @{
         Runtime = 'net8'; Arch = 'x86'
-        File = 'Saraff.Twain.DS-1.2.1-net8-x86.zip'
-        Hash = '3feb7930bf1f2b22f389e1c52c666ac8501fafd00d28fb23acdc1099f9b4b900'
+        File = 'Saraff.Twain.DS-1.2.2-net8-x86.zip'
+        Hash = 'de0097e5de846aac11c40add4bf8c19c4c7d844fed6c8e3171fb06e74822ce40'
     }
 )
 
