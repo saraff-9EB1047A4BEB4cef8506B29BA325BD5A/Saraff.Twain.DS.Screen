@@ -10,3 +10,4 @@ packages/
 *.msi
 *.wixpdb
 *.log
+vendor/**/*.pdb
