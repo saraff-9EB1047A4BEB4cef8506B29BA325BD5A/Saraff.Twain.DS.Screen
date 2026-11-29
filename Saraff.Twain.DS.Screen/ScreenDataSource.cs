@@ -16,6 +16,7 @@ namespace Saraff.Twain.DS.Screen {
     /// </summary>
     /// <seealso cref="Saraff.Twain.DS.BitmapSource.BitmapDataSource" />
     [Guid("9D171477-A70C-4CB0-B223-4C941677D7E5")]
+    [SupportedGroups(TwDG.Control | TwDG.Image | TwDG.DS2, "2.4.0.0")]
     [DeviceProperties(
         16f, //ICAP_PHYSICALWIDTH
         9f,  //ICAP_PHYSICALHEIGHT

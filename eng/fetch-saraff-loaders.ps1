@@ -114,7 +114,6 @@ foreach($configFile in $runtimeConfigs) {
 $manifest = [ordered]@{
     package = 'Saraff.Twain.DS'
     version = $Version
-    generatedUtc = [DateTime]::UtcNow.ToString('o')
     source = 'https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS/releases'
     runtimeConfigPatch = 'Microsoft.WindowsDesktop.App 8.0.0 added for net8 payloads'
     artifacts = @($artifacts | ForEach-Object {

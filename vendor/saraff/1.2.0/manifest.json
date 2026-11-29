@@ -1,7 +1,6 @@
 ﻿{
     "package":  "Saraff.Twain.DS",
     "version":  "1.2.0",
-    "generatedUtc":  "2026-11-29T13:49:13.1295592Z",
     "source":  "https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS/releases",
     "runtimeConfigPatch":  "Microsoft.WindowsDesktop.App 8.0.0 added for net8 payloads",
     "artifacts":  [

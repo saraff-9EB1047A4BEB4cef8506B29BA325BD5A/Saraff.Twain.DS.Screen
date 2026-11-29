@@ -59,6 +59,18 @@ Outputs:
 - `artifacts\msi\Saraff.Twain.DS.Screen.x86.msi`
 - `artifacts\msi\Saraff.Twain.DS.Screen.x64.msi`
 
+## Tests
+
+```powershell
+dotnet test Saraff.Twain.DS.Screen\Saraff.Twain.DS.Screen.sln -c Release
+```
+
+The test project targets `net48` and `net8.0-windows7.0`. TWAIN 2.4 coverage is
+categorized as `TWAIN-2.4`; screen-capture tests are categorized as
+`Integration` and become `Inconclusive` when no interactive desktop is
+available. See `docs\twain-2.4-compliance.md` for the requirement-to-test
+mapping and the items that require the TWAIN certification suite.
+
 ## Loaders and net8 runtimeconfig
 
 `eng\fetch-saraff-loaders.ps1` downloads the official `v1.2.0` archives and

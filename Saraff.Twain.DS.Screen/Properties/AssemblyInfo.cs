@@ -47,3 +47,5 @@ using IoC = Saraff.Twain.DS.IoC;
 
 [assembly: IoC.BindService(typeof(IScreenService), typeof(Saraff.Twain.DS.Screen.Core._ScreenService))]
 [assembly: IoC.BindService(typeof(Extensions.ILog), typeof(Saraff.Twain.DS.Screen.Core._LogService))]
+
+[assembly: InternalsVisibleTo("Saraff.Twain.DS.Screen.Tests")]

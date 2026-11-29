@@ -11,6 +11,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Smoke", "Smoke", "{8AFE20AF
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Saraff.Twain.DS.Screen.Smoke", "..\tests\Smoke\Saraff.Twain.DS.Screen.Smoke.csproj", "{43714C0D-B21A-400A-B532-B59BBC5C4A34}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Saraff.Twain.DS.Screen.Tests", "..\tests\Saraff.Twain.DS.Screen.Tests\Saraff.Twain.DS.Screen.Tests.csproj", "{3471D646-461A-4CD3-8B7E-C75A7D5AD273}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,18 @@ Global
 		{43714C0D-B21A-400A-B532-B59BBC5C4A34}.Release|x64.Build.0 = Release|Any CPU
 		{43714C0D-B21A-400A-B532-B59BBC5C4A34}.Release|x86.ActiveCfg = Release|Any CPU
 		{43714C0D-B21A-400A-B532-B59BBC5C4A34}.Release|x86.Build.0 = Release|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Debug|x64.Build.0 = Debug|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Debug|x86.Build.0 = Debug|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Release|x64.ActiveCfg = Release|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Release|x64.Build.0 = Release|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Release|x86.ActiveCfg = Release|Any CPU
+		{3471D646-461A-4CD3-8B7E-C75A7D5AD273}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -11,3 +11,4 @@ packages/
 *.wixpdb
 *.log
 vendor/**/*.pdb
+TestResults/
