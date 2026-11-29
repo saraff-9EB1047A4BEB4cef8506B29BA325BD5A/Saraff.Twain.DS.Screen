@@ -1,0 +1,101 @@
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <UI Id="ScreenDS_UI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+
+      <DialogRef Id="RuntimeDlg" />
+      <DialogRef Id="VerifyReadyDlg" />
+      <DialogRef Id="MaintenanceWelcomeDlg" />
+      <DialogRef Id="MaintenanceTypeDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ExitDialog" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="CancelDlg" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="OutOfDiskDlg" />
+      <DialogRef Id="OutOfRbDiskDlg" />
+      <DialogRef Id="WaitForCostingDlg" />
+
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+
+      <Publish Dialog="RuntimeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="1" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="RuntimeDlg" Order="1" Condition="NOT Installed" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" Order="2" Condition="Installed AND NOT PATCH" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" Order="3" Condition="Installed AND PATCH" />
+
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+
+      <InstallUISequence>
+        <Show Dialog="RuntimeDlg" Before="LaunchConditions" Condition="NOT Installed AND NOT PATCH" />
+        <Custom Action="SetInstalledRuntime" Before="LaunchConditions" Condition="Installed" />
+      </InstallUISequence>
+
+      <Property Id="ARPNOMODIFY" Value="1" />
+      <UIRef Id="WixUI_Common" />
+    </UI>
+  </Fragment>
+
+  <Fragment>
+    <InstallExecuteSequence>
+      <Custom Action="SetInstalledRuntime" Before="LaunchConditions" Condition="Installed" />
+    </InstallExecuteSequence>
+  </Fragment>
+
+  <Fragment>
+    <Property Id="RUNTIME" Value="net48" Secure="yes" />
+    <Property Id="RS" Secure="yes" />
+
+    <Property Id="NETFX48RELEASE" Secure="yes">
+      <RegistrySearch Id="NetFx48Release"
+                      Root="HKLM"
+                      Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"
+                      Name="Release"
+                      Type="raw"
+                      Bitness="default" />
+    </Property>
+
+    <Property Id="N48" Secure="yes">
+      <RegistrySearch Id="InstalledNet48"
+                      Root="HKLM"
+                      Key="SOFTWARE\SARAFF\ScreenDS\$(var.Arch)"
+                      Name="net48"
+                      Type="raw"
+                      Bitness="default" />
+    </Property>
+    <Property Id="N8" Secure="yes">
+      <RegistrySearch Id="InstalledNet8"
+                      Root="HKLM"
+                      Key="SOFTWARE\SARAFF\ScreenDS\$(var.Arch)"
+                      Name="net8"
+                      Type="raw"
+                      Bitness="default" />
+    </Property>
+
+    <Property Id="NET8DESKTOP" Secure="yes">
+      <DirectorySearch Id="Net8DesktopDir"
+                       Path="[$(var.ProgramFilesFolder)]dotnet\shared\Microsoft.WindowsDesktop.App" />
+    </Property>
+
+    <Property Id="VCRUNTIME140" Secure="yes">
+      <DirectorySearch Id="VCRuntimeSystemDir" Path="[$(var.SystemFolder)]" AssignToProperty="yes">
+        <FileSearch Id="VCRuntime140File" Name="vcruntime140.dll" />
+      </DirectorySearch>
+    </Property>
+
+    <CustomAction Id="SetInstalledRuntime"
+                  Script="vbscript"
+                  ScriptSourceFile="$(var.ScriptDir)\SetInstalledRuntime.vbs"
+                  Execute="immediate"
+                  Return="check" />
+  </Fragment>
+</Wix>
+

@@ -1,0 +1,119 @@
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Saraff Screen DS"
+           Manufacturer="SARAFF"
+           Version="2.0.0"
+           Language="1033"
+           UpgradeCode="$(var.UpgradeCode)"
+           Scope="perMachine"
+           InstallerVersion="500">
+
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer version of Saraff Screen DS is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Launch Condition="RUNTIME=&quot;net48&quot; OR RUNTIME=&quot;net8&quot;"
+            Message="Select a valid runtime: net48 or net8." />
+    <Launch Condition="(RUNTIME=&quot;net48&quot; AND NETFX48RELEASE &gt;= &quot;#528040&quot;) OR (RUNTIME=&quot;net8&quot; AND NET8DESKTOP)"
+            Message="The selected runtime is not installed. Install .NET Framework 4.8 or the .NET 8 Desktop Runtime, then run setup again." />
+    <Launch Condition="VCRUNTIME140"
+            Message="Microsoft Visual C++ 2015-2022 Redistributable (x86/x64) is required." />
+
+    <StandardDirectory Id="WindowsFolder">
+      <Merge Id="TWAINDSM"
+             SourceFile="$(var.MergeModules)\TWAINDSM$(var.MsmArch).msm"
+             DiskId="1"
+             Language="1033" />
+      <Directory Id="TwainFolder" Name="$(var.TwainFolder)">
+        <Directory Id="Net48Dir" Name="$(var.GuidFolder)">
+          <Directory Id="Net48RuDir" Name="ru" />
+        </Directory>
+        <Directory Id="Net8Dir" Name="$(var.GuidFolder)-net8">
+          <Directory Id="Net8RuDir" Name="ru" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <ComponentGroup Id="Net48Components">
+      <Component Id="cmpNet48Ds" Guid="*" Directory="Net48Dir" Condition="RUNTIME=&quot;net48&quot;">
+        <File Id="filNet48Ds" Source="$(var.PayloadNet48)\Saraff.Twain.DS_$(var.Arch).ds" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet48Framework" Guid="*" Directory="Net48Dir" Condition="RUNTIME=&quot;net48&quot;">
+        <File Id="filNet48Framework" Source="$(var.PayloadNet48)\Saraff.Twain.DS.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet48FrameworkConfig" Guid="*" Directory="Net48Dir" Condition="RUNTIME=&quot;net48&quot;">
+        <File Id="filNet48FrameworkConfig" Source="$(var.PayloadNet48)\Saraff.Twain.DS.dll.config" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet48IoC" Guid="*" Directory="Net48Dir" Condition="RUNTIME=&quot;net48&quot;">
+        <File Id="filNet48IoC" Source="$(var.PayloadNet48)\Saraff.IoC.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet48BitmapSource" Guid="*" Directory="Net48Dir" Condition="RUNTIME=&quot;net48&quot;">
+        <File Id="filNet48BitmapSource" Source="$(var.PayloadNet48)\Saraff.Twain.DS.BitmapSource.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet48Screen" Guid="*" Directory="Net48Dir" Condition="RUNTIME=&quot;net48&quot;">
+        <File Id="filNet48Screen" Source="$(var.PayloadNet48)\Saraff.Twain.DS.Screen.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet48Resources" Guid="*" Directory="Net48RuDir" Condition="RUNTIME=&quot;net48&quot;">
+        <File Id="filNet48Resources" Source="$(var.PayloadNet48)\ru\Saraff.Twain.DS.resources.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet48Marker" Guid="*" Directory="Net48Dir" Condition="RUNTIME=&quot;net48&quot;">
+        <RegistryKey Root="HKLM" Key="SOFTWARE\SARAFF\ScreenDS\$(var.Arch)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+          <RegistryValue Name="net48" Type="string" Value="1" KeyPath="yes" />
+          <RegistryValue Name="Arch" Type="string" Value="$(var.Arch)" />
+          <RegistryValue Name="Version" Type="string" Value="2.0.0" />
+        </RegistryKey>
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="Net8Components">
+      <Component Id="cmpNet8Ds" Guid="*" Directory="Net8Dir" Condition="RUNTIME=&quot;net8&quot;">
+        <File Id="filNet8Ds" Source="$(var.PayloadNet8)\Saraff.Twain.DSX_$(var.Arch).ds" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet8DsDeps" Guid="*" Directory="Net8Dir" Condition="RUNTIME=&quot;net8&quot;">
+        <File Id="filNet8DsDeps" Source="$(var.PayloadNet8)\Saraff.Twain.DSX_$(var.Arch).deps.json" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet8DsRuntimeConfig" Guid="*" Directory="Net8Dir" Condition="RUNTIME=&quot;net8&quot;">
+        <File Id="filNet8DsRuntimeConfig" Source="$(var.PayloadNet8)\Saraff.Twain.DSX_$(var.Arch).runtimeconfig.json" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet8FrameworkDeps" Guid="*" Directory="Net8Dir" Condition="RUNTIME=&quot;net8&quot;">
+        <File Id="filNet8FrameworkDeps" Source="$(var.PayloadNet8)\Saraff.Twain.DS.deps.json" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet8Framework" Guid="*" Directory="Net8Dir" Condition="RUNTIME=&quot;net8&quot;">
+        <File Id="filNet8Framework" Source="$(var.PayloadNet8)\Saraff.Twain.DS.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet8IoC" Guid="*" Directory="Net8Dir" Condition="RUNTIME=&quot;net8&quot;">
+        <File Id="filNet8IoC" Source="$(var.PayloadNet8)\Saraff.IoC.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet8BitmapSource" Guid="*" Directory="Net8Dir" Condition="RUNTIME=&quot;net8&quot;">
+        <File Id="filNet8BitmapSource" Source="$(var.PayloadNet8)\Saraff.Twain.DS.BitmapSource.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet8Screen" Guid="*" Directory="Net8Dir" Condition="RUNTIME=&quot;net8&quot;">
+        <File Id="filNet8Screen" Source="$(var.PayloadNet8)\Saraff.Twain.DS.Screen.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet8Bcl" Guid="*" Directory="Net8Dir" Condition="RUNTIME=&quot;net8&quot;">
+        <File Id="filNet8Bcl" Source="$(var.PayloadNet8)\Microsoft.Bcl.AsyncInterfaces.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet8Ijw" Guid="*" Directory="Net8Dir" Condition="RUNTIME=&quot;net8&quot;">
+        <File Id="filNet8Ijw" Source="$(var.PayloadNet8)\Ijwhost.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet8Resources" Guid="*" Directory="Net8RuDir" Condition="RUNTIME=&quot;net8&quot;">
+        <File Id="filNet8Resources" Source="$(var.PayloadNet8)\ru\Saraff.Twain.DS.resources.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="cmpNet8Marker" Guid="*" Directory="Net8Dir" Condition="RUNTIME=&quot;net8&quot;">
+        <RegistryKey Root="HKLM" Key="SOFTWARE\SARAFF\ScreenDS\$(var.Arch)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+          <RegistryValue Name="net8" Type="string" Value="1" KeyPath="yes" />
+          <RegistryValue Name="Arch" Type="string" Value="$(var.Arch)" />
+          <RegistryValue Name="Version" Type="string" Value="2.0.0" />
+        </RegistryKey>
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="Main" Title="Saraff Screen DS" Level="1">
+      <MergeRef Id="TWAINDSM" />
+      <ComponentGroupRef Id="Net48Components" />
+      <ComponentGroupRef Id="Net8Components" />
+    </Feature>
+
+    <UIRef Id="ScreenDS_UI" />
+  </Package>
+</Wix>
+

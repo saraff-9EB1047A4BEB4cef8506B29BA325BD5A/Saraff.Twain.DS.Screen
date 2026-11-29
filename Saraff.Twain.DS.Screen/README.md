@@ -1,0 +1,123 @@
+# Saraff Screen DS
+
+TWAIN Data Source that exposes the screen as a scanner. The project is built on
+`Saraff.Twain.DS 1.2.0`, `Saraff.Twain.DS.BitmapSource 2.1.0`, and
+`Saraff.IoC 2.0.0`.
+
+## Supported matrix
+
+| Variant | Runtime | Architecture | TWAIN directory |
+|---|---|---|---|
+| `net48-x86` | .NET Framework 4.8 | x86 | `twain_32\9D171477-A70C-4CB0-B223-4C941677D7E5` |
+| `net48-x64` | .NET Framework 4.8 | x64 | `twain_64\9D171477-A70C-4CB0-B223-4C941677D7E5` |
+| `net8-x86` | .NET 8 Desktop Runtime | x86 | `twain_32\9D171477-A70C-4CB0-B223-4C941677D7E5-net8` |
+| `net8-x64` | .NET 8 Desktop Runtime | x64 | `twain_64\9D171477-A70C-4CB0-B223-4C941677D7E5-net8` |
+
+Only one runtime can be installed per architecture. The MSI installs the selected
+runtime into its own TWAIN subdirectory, so the Source Manager sees exactly one
+`.ds` entry.
+
+## Prerequisites
+
+- Windows SDK / .NET SDK 8 or newer.
+- .NET Framework 4.8 targeting pack (for `net48`).
+- PowerShell 5.1.
+- .NET 8 Desktop Runtime x86/x64 for the `net8` payload.
+- Microsoft Visual C++ 2015-2022 Redistributable x86/x64 (checked by the MSI).
+- Local WiX 4.0.5 tool: run `dotnet tool restore`.
+
+## Build
+
+Run the commands below from the repository root (the parent of this directory):
+
+```powershell
+dotnet tool restore
+dotnet build Saraff.Twain.DS.Screen\Saraff.Twain.DS.Screen.sln -c Release
+powershell -ExecutionPolicy Bypass -File eng\build-all.ps1
+```
+
+The individual steps are:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File eng\fetch-saraff-loaders.ps1
+powershell -ExecutionPolicy Bypass -File eng\fetch-wix-extensions.ps1
+
+powershell -ExecutionPolicy Bypass -File eng\package.ps1 -Runtime net48 -Arch x86
+powershell -ExecutionPolicy Bypass -File eng\package.ps1 -Runtime net48 -Arch x64
+powershell -ExecutionPolicy Bypass -File eng\package.ps1 -Runtime net8  -Arch x86
+powershell -ExecutionPolicy Bypass -File eng\package.ps1 -Runtime net8  -Arch x64
+
+powershell -ExecutionPolicy Bypass -File eng\build-msi.ps1 -Arch x86
+powershell -ExecutionPolicy Bypass -File eng\build-msi.ps1 -Arch x64
+
+powershell -ExecutionPolicy Bypass -File eng\smoke-test.ps1
+```
+
+Outputs:
+
+- `artifacts\payload\{net48|net8}-{x86|x64}` — deployment payloads.
+- `artifacts\msi\Saraff.Twain.DS.Screen.x86.msi`
+- `artifacts\msi\Saraff.Twain.DS.Screen.x64.msi`
+
+## Loaders and net8 runtimeconfig
+
+`eng\fetch-saraff-loaders.ps1` downloads the official `v1.2.0` archives and
+verifies their SHA-256 hashes. For net8 it adds
+`Microsoft.WindowsDesktop.App 8.0.0` to
+`Saraff.Twain.DSX_{arch}.runtimeconfig.json`; the released file only declares
+`Microsoft.NETCore.App`, while `Saraff.Twain.DS` and
+`Saraff.Twain.DS.BitmapSource` reference Windows Forms and
+`System.Drawing.Common`.
+
+The original runtimeconfig is kept next to the patched file as `.orig` for
+audit; payload packaging excludes it.
+
+## Logging
+
+`Core._LogService` implements `Saraff.Twain.DS.Extensions.ILog` and is registered
+through the DS IoC container:
+
+```csharp
+[assembly: IoC.BindService(typeof(Extensions.ILog), typeof(Core._LogService))]
+```
+
+Logs are written to:
+
+```text
+%LOCALAPPDATA%\Saraff\ScreenDS\logs\screen-ds-{arch}-{pid}-{date}.log
+```
+
+Configuration:
+
+- `SARAFF_SCREEN_DS_LOG_DIRECTORY`
+- `SARAFF_SCREEN_DS_LOG_LEVEL` (`Trace`, `Info`, `Warning`, `Error`, `None`)
+- `SARAFF_SCREEN_DS_LOG_TO_FILE` (`true`/`false`)
+
+For net48 the same values can be placed in `Saraff.Twain.DS.dll.config`
+`appSettings`.
+
+## Installer notes
+
+- The MSI uses the legacy UpgradeCodes so 1.0.x installations are removed by a
+  major upgrade.
+- Runtime selection happens before MSI costing, so only the selected payload is
+  installed.
+- `ARPNOMODIFY=1`: runtime switching is done by uninstalling and reinstalling
+  with the desired runtime. Repair/remove are supported.
+- The TWAIN DSM merge module is embedded. Visual C++ runtime is a prerequisite
+  and is verified with a file search.
+- The old `Saraff.Twain.DS.Screen.Installer_x86/x64` vdproj projects were
+  removed; `installer\*.wxs` is the supported installer source.
+
+## Known limitations
+
+- `.NET 8 Desktop Runtime` detection checks the shared framework directory, not
+  the exact patch version.
+- Prerequisites are not downloaded automatically; a Burn bundle can be added
+  later if silent prerequisite installation is required.
+- Monitor selection is not exposed in the DS UI yet; `_ScreenService` uses the
+  primary screen and its effective DPI.
+- Runtime switching uses uninstall/reinstall; MSI modify is disabled because
+  the runtime is part of component selection.
+- `wix msi validate` reports a benign ICE82 warning for the x64 TWAIN DSM merge
+  module (`System64Folder` cost actions share sequence 1).
