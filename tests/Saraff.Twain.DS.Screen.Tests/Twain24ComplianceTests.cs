@@ -37,7 +37,7 @@ namespace Saraff.Twain.DS.Screen.Tests {
             Assert.IsFalse(string.IsNullOrWhiteSpace(_product.Product));
             Assert.IsFalse(string.IsNullOrWhiteSpace(_company.Company));
             Assert.IsNotNull(_version);
-            Assert.AreEqual(new Version(2, 0, 0, 0), Version.Parse(_version.Version));
+            Assert.AreEqual(_assembly.GetName().Version, Version.Parse(_version.Version));
             Assert.IsTrue(_dataSource.MaxConnectionCount >= 1, "MaxConnectionCount must be positive.");
         }
 

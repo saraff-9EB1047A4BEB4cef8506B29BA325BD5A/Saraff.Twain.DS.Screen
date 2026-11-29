@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -13,7 +14,7 @@ namespace Saraff.Twain.DS.Screen.Core {
     /// File/trace logger registered as <see cref="ILog"/> through the Saraff.Twain.DS DI container.
     /// The logger is intentionally exception-safe: logging must never break a TWAIN session.
     /// </summary>
-    internal sealed class _LogService: Extensions.ILog {
+    internal sealed class _LogService: Component, Extensions.ILog {
         private static readonly object _Sync = new object();
         private static readonly UTF8Encoding _Encoding = new UTF8Encoding(false);
         private static readonly string _Arch = Environment.Is64BitProcess ? "x64" : "x86";

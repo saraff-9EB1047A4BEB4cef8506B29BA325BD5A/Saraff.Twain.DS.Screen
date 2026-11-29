@@ -22,8 +22,16 @@ try {
     [Reflection.Assembly]::LoadFrom((Join-Path $net48Payload 'Saraff.Twain.DS.BitmapSource.dll')) | Out-Null
     $screenAssembly = [Reflection.Assembly]::LoadFrom((Join-Path $net48Payload 'Saraff.Twain.DS.Screen.dll'))
 
-    if($screenAssembly.GetName().Version.ToString() -ne '2.0.0.0') {
-        throw "Unexpected net48 Screen assembly version: $($screenAssembly.GetName().Version)"
+    $assemblyInfo = Join-Path $repoRoot 'Saraff.Twain.DS.Screen\Properties\AssemblyInfo.cs'
+    $screenVersionMatch = [regex]::Match(
+        (Get-Content -LiteralPath $assemblyInfo -Raw),
+        'AssemblyVersion\("(\d+\.\d+\.\d+\.\d+)"')
+    if(-not $screenVersionMatch.Success) {
+        throw "AssemblyVersion was not found in $assemblyInfo."
+    }
+    $expectedScreenVersion = $screenVersionMatch.Groups[1].Value
+    if($screenAssembly.GetName().Version.ToString() -ne $expectedScreenVersion) {
+        throw "Unexpected net48 Screen assembly version: $($screenAssembly.GetName().Version), expected $expectedScreenVersion."
     }
 
     $dataSourceAttribute = $screenAssembly.GetCustomAttributesData() |
@@ -61,7 +69,7 @@ try {
 # net8 smoke test runs in a net8.0-windows host with WindowsDesktop available.
 foreach($arch in @('x64', 'x86')) {
     $payload = Join-Path $payloadRoot "net8-$arch"
-    & dotnet run --project (Join-Path $repoRoot 'tests\Smoke\Saraff.Twain.DS.Screen.Smoke.csproj') -c Release -- $payload
+    & dotnet run --project (Join-Path $repoRoot 'tests\Smoke\Saraff.Twain.DS.Screen.Smoke.csproj') -c Release -- $payload $expectedScreenVersion
     if($LASTEXITCODE -ne 0) {
         throw "net8-$arch smoke test failed."
     }

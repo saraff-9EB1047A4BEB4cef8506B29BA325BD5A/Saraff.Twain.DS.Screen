@@ -1,7 +1,7 @@
 ﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="Saraff Screen DS"
            Manufacturer="SARAFF"
-           Version="2.0.0"
+           Version="2.0.1"
            Language="1033"
            UpgradeCode="$(var.UpgradeCode)"
            Scope="perMachine"
@@ -33,6 +33,17 @@
       </Directory>
     </StandardDirectory>
 
+    <StandardDirectory Id="TARGETDIR">
+      <Directory Id="GlobalAssemblyCache" Name="GlobalAssemblyCache">
+        <Component Id="cmpGacNet48Framework" Guid="{5818A8D2-736A-48F4-8E41-5625B9092D2B}" Condition="RUNTIME=&quot;net48&quot;">
+          <File Id="filGacNet48Framework" Source="$(var.PayloadNet48)\Saraff.Twain.DS.dll" KeyPath="yes" Assembly=".net" />
+        </Component>
+        <Component Id="cmpGacNet48IoC" Guid="{114D76B2-E58C-4953-BCC1-1881DB7D8ADE}" Condition="RUNTIME=&quot;net48&quot;">
+          <File Id="filGacNet48IoC" Source="$(var.PayloadNet48)\Saraff.IoC.dll" KeyPath="yes" Assembly=".net" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
     <ComponentGroup Id="Net48Components">
       <Component Id="cmpNet48Ds" Guid="*" Directory="Net48Dir" Condition="RUNTIME=&quot;net48&quot;">
         <File Id="filNet48Ds" Source="$(var.PayloadNet48)\Saraff.Twain.DS_$(var.Arch).ds" KeyPath="yes" />
@@ -59,7 +70,7 @@
         <RegistryKey Root="HKLM" Key="SOFTWARE\SARAFF\ScreenDS\$(var.Arch)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
           <RegistryValue Name="net48" Type="string" Value="1" KeyPath="yes" />
           <RegistryValue Name="Arch" Type="string" Value="$(var.Arch)" />
-          <RegistryValue Name="Version" Type="string" Value="2.0.0" />
+          <RegistryValue Name="Version" Type="string" Value="2.0.1" />
         </RegistryKey>
       </Component>
     </ComponentGroup>
@@ -102,13 +113,15 @@
         <RegistryKey Root="HKLM" Key="SOFTWARE\SARAFF\ScreenDS\$(var.Arch)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
           <RegistryValue Name="net8" Type="string" Value="1" KeyPath="yes" />
           <RegistryValue Name="Arch" Type="string" Value="$(var.Arch)" />
-          <RegistryValue Name="Version" Type="string" Value="2.0.0" />
+          <RegistryValue Name="Version" Type="string" Value="2.0.1" />
         </RegistryKey>
       </Component>
     </ComponentGroup>
 
     <Feature Id="Main" Title="Saraff Screen DS" Level="1">
       <MergeRef Id="TWAINDSM" />
+      <ComponentRef Id="cmpGacNet48Framework" />
+      <ComponentRef Id="cmpGacNet48IoC" />
       <ComponentGroupRef Id="Net48Components" />
       <ComponentGroupRef Id="Net8Components" />
     </Feature>

@@ -68,6 +68,23 @@ namespace Saraff.Twain.DS.Screen.Tests {
         }
 
         [TestMethod]
+        public void IoCServiceBindings_ImplementIComponent() {
+            var _bindings = typeof(ScreenDataSource).Assembly
+                .GetCustomAttributesData()
+                .Where(a => a.AttributeType == typeof(Saraff.Twain.DS.IoC.BindServiceAttribute))
+                .ToArray();
+
+            Assert.IsTrue(_bindings.Length > 0, "No IoC service bindings were found.");
+
+            foreach(var _binding in _bindings) {
+                var _implementation = (Type)_binding.ConstructorArguments[1].Value;
+                Assert.IsTrue(
+                    typeof(System.ComponentModel.IComponent).IsAssignableFrom(_implementation),
+                    string.Concat("IoC implementation '", _implementation.FullName, "' must implement System.ComponentModel.IComponent."));
+            }
+        }
+
+        [TestMethod]
         public void Assembly_DoesNotContainLegacyLogStub() {
             Assert.IsNull(typeof(ScreenDataSource).Assembly.GetType("Saraff.Twain.DS.Screen.Core._Log"));
         }

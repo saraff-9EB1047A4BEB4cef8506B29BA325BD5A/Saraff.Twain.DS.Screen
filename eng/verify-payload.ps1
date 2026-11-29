@@ -40,6 +40,16 @@ if(-not (Test-Path -LiteralPath $Path)) {
     throw "Payload does not exist: $Path"
 }
 
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$assemblyInfo = Join-Path $repoRoot 'Saraff.Twain.DS.Screen\Properties\AssemblyInfo.cs'
+$screenVersionMatch = [regex]::Match(
+    (Get-Content -LiteralPath $assemblyInfo -Raw),
+    'AssemblyVersion\("(\d+\.\d+\.\d+\.\d+)"')
+if(-not $screenVersionMatch.Success) {
+    throw "AssemblyVersion was not found in $assemblyInfo."
+}
+$screenVersion = $screenVersionMatch.Groups[1].Value
+
 $dsFiles = @(Get-ChildItem -LiteralPath $Path -File -Filter '*.ds')
 if($dsFiles.Count -ne 1) {
     throw "Expected exactly one .ds file, found $($dsFiles.Count)."
@@ -97,6 +107,6 @@ if($unexpected.Count -gt 0) {
 Assert-Version 'Saraff.Twain.DS.dll' '1.2.0.0'
 Assert-Version 'Saraff.IoC.dll' '2.0.0.0'
 Assert-Version 'Saraff.Twain.DS.BitmapSource.dll' '2.1.0.0'
-Assert-Version 'Saraff.Twain.DS.Screen.dll' '2.0.0.0'
+Assert-Version 'Saraff.Twain.DS.Screen.dll' $screenVersion
 
 Write-Host "Payload verified: $Runtime-$Arch"

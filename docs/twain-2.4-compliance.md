@@ -34,6 +34,7 @@ desktop and report `Inconclusive` when no desktop is available.
 | Acquired images honor layout, requested DPI, and 24/48 bpp | `ImageAcquisitionTests.Acquire_*` |
 | Feeder acquisition stops after the configured document count | `ImageAcquisitionTests.Acquire_FeederSeriesStopsAfterConfiguredCount` |
 | `ILog` is registered through the Data Source DI container | `InfrastructureAndLoggingTests.Assembly_RegistersLogServiceThroughIoC` |
+| IoC service bindings use `System.ComponentModel.IComponent` implementations required by the container | `InfrastructureAndLoggingTests.IoCServiceBindings_ImplementIComponent` |
 
 The tests instantiate the Data Source and its capabilities directly with a test
 IoC factory. This verifies attribute metadata, capability operations, value

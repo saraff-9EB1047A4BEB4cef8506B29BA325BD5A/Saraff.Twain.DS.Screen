@@ -88,8 +88,8 @@ and their SHA-256 checksums. The tag must match `AssemblyVersion` in
 version in `installer\ScreenDS.wxs`; `eng\verify-version.ps1` enforces this.
 
 ```powershell
-git tag v2.0.0
-git push origin v2.0.0
+git tag v2.0.1
+git push origin v2.0.1
 ```
 
 ## Loaders and net8 runtimeconfig
@@ -131,6 +131,13 @@ For net48 the same values can be placed in `Saraff.Twain.DS.dll.config`
 
 ## Installer notes
 
+- The `net48` MSI also registers `Saraff.Twain.DS.dll` and `Saraff.IoC.dll` in the
+  GAC. The `net48` `.ds` loader resolves its managed references through the TWAIN
+  client's AppDomain, not through the Data Source directory; without the GAC
+  copies, a 64-bit client such as IrfanView terminates with an unhandled
+  `FileNotFoundException` from `DS_Entry`. The `net8` variant uses
+  `Saraff.Twain.DSX_{arch}.deps.json`/`.runtimeconfig.json` and does not require
+  GAC registration.
 - The MSI uses the legacy UpgradeCodes so 1.0.x installations are removed by a
   major upgrade.
 - Runtime selection happens before MSI costing, so only the selected payload is

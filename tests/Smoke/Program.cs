@@ -4,12 +4,13 @@ using System.Reflection;
 
 internal static class Program {
     private static int Main(string[] args) {
-        if(args.Length != 1) {
-            Console.Error.WriteLine("Usage: Smoke <net8-payload-directory>");
+        if(args.Length < 1 || args.Length > 2) {
+            Console.Error.WriteLine("Usage: Smoke <net8-payload-directory> [expected-screen-version]");
             return 1;
         }
 
         var payload = args[0];
+        var expectedVersion = args.Length == 2 ? args[1] : null;
         var logDirectory = Path.Combine(Path.GetTempPath(), "saraff-screends-smoke-" + Guid.NewGuid().ToString("N"));
         Environment.SetEnvironmentVariable("SARAFF_SCREEN_DS_LOG_DIRECTORY", logDirectory);
 
@@ -28,8 +29,8 @@ internal static class Program {
         }
 
         var screenAssembly = Assembly.LoadFrom(Path.Combine(payload, "Saraff.Twain.DS.Screen.dll"));
-        if(screenAssembly.GetName().Version.ToString() != "2.0.0.0") {
-            Console.Error.WriteLine("Unexpected Screen assembly version: " + screenAssembly.GetName().Version);
+        if(expectedVersion != null && screenAssembly.GetName().Version.ToString() != expectedVersion) {
+            Console.Error.WriteLine("Unexpected Screen assembly version: " + screenAssembly.GetName().Version + ", expected " + expectedVersion);
             return 3;
         }
 
