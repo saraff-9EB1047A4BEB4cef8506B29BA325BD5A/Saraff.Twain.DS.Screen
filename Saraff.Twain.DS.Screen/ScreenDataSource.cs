@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Collections;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Saraff.Twain.DS.BitmapSource;
@@ -181,6 +184,119 @@ namespace Saraff.Twain.DS.Screen {
             }
 
             base.OnCapabilityValueNeeded(e);
+        }
+
+        /// <summary>
+        /// Handles TWAIN requests before they reach the bitmap framework.
+        /// </summary>
+        protected override TwRC OnProcessRequest(TwDG dg, TwDAT dat, TwMSG msg, IntPtr data) {
+            if(dg == TwDG.Image && dat == TwDAT.ImageNativeXfer && msg == TwMSG.Get) {
+                return this._NativeXfer(data);
+            }
+
+            return base.OnProcessRequest(dg, dat, msg, data);
+        }
+
+        private TwRC _NativeXfer(IntPtr data) {
+            if((this.State & DataSourceState.Ready) == 0) {
+                throw new DataSourceException(TwRC.Failure, TwCC.SeqError);
+            }
+
+            try {
+                using(var _stream = new MemoryStream()) {
+                    using(var _image = this.OnImageNativeXfer()) {
+                        _image.Save(_stream, ImageFormat.Bmp);
+                    }
+
+                    _stream.Position = 14;
+                    var _length = checked((int)(_stream.Length - 14));
+                    var _dib = new byte[_length];
+                    var _offset = 0;
+                    while(_offset < _length) {
+                        var _read = _stream.Read(_dib, _offset, _length - _offset);
+                        if(_read <= 0) {
+                            throw new EndOfStreamException("The native image transfer buffer is incomplete.");
+                        }
+                        _offset += _read;
+                    }
+
+                    var _handle = DataSourceServices.Memory.Alloc(_length);
+                    if(_handle == IntPtr.Zero) {
+                        throw new DataSourceException(TwRC.Failure, TwCC.LowMemory);
+                    }
+
+                    try {
+                        var _pointer = DataSourceServices.Memory.Lock(_handle);
+                        try {
+                            Marshal.Copy(_dib, 0, _pointer, _length);
+                        } finally {
+                            DataSourceServices.Memory.Unlock(_handle);
+                        }
+                    } catch {
+                        DataSourceServices.Memory.Free(_handle);
+                        throw;
+                    }
+
+                    Marshal.WriteIntPtr(data, _handle);
+                }
+
+                this.State |= DataSourceState.Transferring;
+                return TwRC.XferDone;
+            } catch(Exception ex) {
+                this.Log?.Write(ex);
+                throw;
+            }
+        }
+
+        protected override void Dispose(bool disposing) {
+            if(disposing) {
+                try {
+                    this._ReleaseFrameworkIdentityHandles();
+                } catch {
+                }
+            }
+
+            base.Dispose(disposing);
+        }
+
+        private void _ReleaseFrameworkIdentityHandles() {
+            var _appIdentity = this.AppIdentity;
+            if(_appIdentity == null) {
+                return;
+            }
+
+            var _idField = _appIdentity.GetType().GetField("_id", BindingFlags.Instance | BindingFlags.NonPublic);
+            if(_idField == null) {
+                return;
+            }
+            var _appId = (uint)_idField.GetValue(_appIdentity);
+
+            var _services = DataSourceServices.Current;
+            if(_services == null) {
+                return;
+            }
+
+            var _handlersField = typeof(DataSourceServices).GetField("_handlers", BindingFlags.Instance | BindingFlags.NonPublic);
+            var _handlers = _handlersField?.GetValue(_services) as IDictionary;
+            if(_handlers == null || !_handlers.Contains(_appId)) {
+                return;
+            }
+
+            var _handler = _handlers[_appId];
+            if(_handler == null) {
+                return;
+            }
+
+            foreach(var _name in new[] { "DS", "Application" }) {
+                var _identity = _handler.GetType().GetProperty(_name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(_handler, null);
+                if(_identity == null) {
+                    continue;
+                }
+
+                foreach(var _fieldName in new[] { "_hIdentity", "_pIdentity" }) {
+                    _identity.GetType().GetField(_fieldName, BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(_identity, IntPtr.Zero);
+                }
+            }
         }
 
         /// <summary>
