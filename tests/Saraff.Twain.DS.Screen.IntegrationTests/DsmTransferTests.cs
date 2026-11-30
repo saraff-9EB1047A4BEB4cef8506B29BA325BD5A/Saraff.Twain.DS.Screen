@@ -220,6 +220,7 @@ namespace Saraff.Twain.DS.Screen.IntegrationTests {
         }
 
         private static void Prepare(TwainSession session, ushort xferMech, ushort bitDepth) {
+            session.SetOneBool(TwCap.FeederEnabled, false);
             session.SetOneFix32(TwCap.XResolution, 96f);
             session.SetOneFix32(TwCap.YResolution, 96f);
             session.SetOneUInt16(TwCap.BitDepth, bitDepth);
