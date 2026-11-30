@@ -1,0 +1,32 @@
+﻿{
+    "package":  "Saraff.Twain.DS",
+    "version":  "1.3.3",
+    "source":  "https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS/releases",
+    "runtimeConfigPatch":  "Microsoft.WindowsDesktop.App 8.0.0 added for net8 payloads",
+    "artifacts":  [
+                      {
+                          "runtime":  "net48",
+                          "arch":  "x64",
+                          "file":  "Saraff.Twain.DS-1.3.3-net48-x64.zip",
+                          "sha256":  "4e3df591ff9f184b224bec4b1044b22cb3a4d7036027a3555b1f9974b22d6f42"
+                      },
+                      {
+                          "runtime":  "net48",
+                          "arch":  "x86",
+                          "file":  "Saraff.Twain.DS-1.3.3-net48-x86.zip",
+                          "sha256":  "8d11b19605c16d48531ceac65270f20a9b07ba80db41194396727bb6a986f359"
+                      },
+                      {
+                          "runtime":  "net8",
+                          "arch":  "x64",
+                          "file":  "Saraff.Twain.DS-1.3.3-net8-x64.zip",
+                          "sha256":  "e79d88dd6f1a4707667c251c7ac728060993d9ab18b0cd5b5308c49b82748699"
+                      },
+                      {
+                          "runtime":  "net8",
+                          "arch":  "x86",
+                          "file":  "Saraff.Twain.DS-1.3.3-net8-x86.zip",
+                          "sha256":  "493a6e014779bcded82fccaa38f4e349ad4e34f250ccc5f409f0681eb6e66aed"
+                      }
+                  ]
+}

@@ -91,15 +91,19 @@ dotnet test tests\Saraff.Twain.DS.Screen.IntegrationTests -c Release `
 ```
 
 `eng\integration-test.ps1 -Install` installs the built x64 MSI first. The UI
-test also requires `SARAFF_SCREEN_DS_UI_TESTS=1`. Screen DS 2.0.5 adds five
+test also requires `SARAFF_SCREEN_DS_UI_TESTS=1`. Screen DS 2.0.9 adds the certification regression tests, including the DSM reload/identity close fix,
 certification regression tests (DSM reload, `CAP_SUPPORTEDDATS` item type,
 `CAP_XFERCOUNT = -1`, `MSG_ENABLEDSUIONLY`, and feeder re-enable). The exact
-passing/skipped counts are updated by the CI install job after the 2.0.5 MSI is
+passing/skipped counts are updated by the CI install job after the 2.0.9 MSI is
 installed. The two strict checks
 (`Dsm_SetupFileXferDoesNotOverwriteStandardBuffer` and
 `Dsm_ImageInfoUsesStandardTwainFieldOrder`) skip automatically on older installs
 and run on 2.0.4+. See `docs\twain-2.4-compliance.md` for the
 requirement-to-test mapping and the certification findings.
+
+TWAIN 2.4 self-certification: all four 2.0.9 payloads (net48-x64, net8-x64,
+net48-x86, net8-x86) passed all required suites on 2026-11-30. The optional
+TWAIN Direct badge is not included.
 
 ## CI and releases
 
@@ -116,15 +120,15 @@ and their SHA-256 checksums. The tag must match `AssemblyVersion` in
 version in `installer\ScreenDS.wxs`; `eng\verify-version.ps1` enforces this.
 
 ```powershell
-git tag v2.0.5
-git push origin v2.0.5
+git tag v2.0.9
+git push origin v2.0.9
 ```
 
 ## Loaders and net8 runtimeconfig
 
-The repository includes the official `vendor\saraff\1.3.0` loader payload.
+The repository includes the official `vendor\saraff\1.3.3` loader payload.
 `eng\fetch-saraff-loaders.ps1` refreshes it from the published GitHub release
-and verifies the SHA-256 hashes; run it after the `Saraff.Twain.DS` 1.3.0
+and verifies the SHA-256 hashes; run it after the `Saraff.Twain.DS` 1.3.3
 release is published. For net8 the script adds
 `Microsoft.WindowsDesktop.App 8.0.0` to
 `Saraff.Twain.DSX_{arch}.runtimeconfig.json`; the released file only declares

@@ -123,7 +123,7 @@ namespace Saraff.Twain.DS.Screen.IntegrationTests {
                 Assert.IsTrue(Convert.ToBoolean(session.GetCapability(TwCap.UIControllable, TwMsg.GetCurrent).Value));
                 Assert.IsTrue(Convert.ToBoolean(session.GetCapability(TwCap.DeviceOnline, TwMsg.GetCurrent).Value));
                 Assert.IsTrue(session.GetCapability(TwCap.FeederEnabled, TwMsg.GetCurrent).Value is bool, "ICAP_FEEDERENABLED must be TWTY_BOOL.");
-                Assert.AreEqual((short)1, Convert.ToInt16(session.GetCapability(TwCap.FeederXferCount, TwMsg.GetCurrent).Value));
+                Assert.AreEqual((short)2, Convert.ToInt16(session.GetCapability(TwCap.FeederXferCount, TwMsg.GetCurrent).Value));
 
                 var _depths = session.GetCapability(TwCap.BitDepth).Items.Select(Convert.ToUInt16).ToArray();
                 CollectionAssert.Contains(_depths, (ushort)24);
@@ -304,7 +304,7 @@ namespace Saraff.Twain.DS.Screen.IntegrationTests {
                 session.SetOneInt16(TwCap.FeederXferCount, 2);
                 Assert.AreEqual((short)2, Convert.ToInt16(session.GetCapability(TwCap.FeederXferCount, TwMsg.GetCurrent).Value));
                 session.ResetCapability(TwCap.FeederXferCount);
-                Assert.AreEqual((short)1, Convert.ToInt16(session.GetCapability(TwCap.FeederXferCount, TwMsg.GetCurrent).Value));
+                Assert.AreEqual((short)2, Convert.ToInt16(session.GetCapability(TwCap.FeederXferCount, TwMsg.GetCurrent).Value));
             });
         }
 

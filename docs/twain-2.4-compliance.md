@@ -1,4 +1,4 @@
-# TWAIN 2.4 compliance coverage
+﻿# TWAIN 2.4 compliance coverage
 
 This repository has two layers of automated tests:
 
@@ -85,12 +85,12 @@ test IoC factory. The integration tests use a minimal TWAIN application harness
 documented structures and messages; it does not reference the Data Source
 assembly, so the installed payload is exercised as a black box.
 
-## Certification findings (fixed in 2.0.5)
+## Certification findings (fixed in 2.0.9)
 
 The official TWAIN 2.4 self-certification tool (`twaincscert` 2.4.11, x64)
 against the 2.0.4 net48-x64 payload reported the following defects. They are
-fixed in `Saraff.Twain.DS` 1.3.0, `Saraff.Twain.DS.BitmapSource` 2.1.3, and
-Screen DS 2.0.5:
+fixed in `Saraff.Twain.DS` 1.3.3, `Saraff.Twain.DS.BitmapSource` 2.1.6, and
+Screen DS 2.0.9:
 
 1. **`CAP_SUPPORTEDDATS` used `TWTY_UINT16`.** TWAIN 2.4 requires
    `TWTY_UINT32`. The base library now declares a `TW_UINT32` array and
@@ -120,11 +120,33 @@ Screen DS 2.0.5:
 7. **`CAP_XFERCOUNT = -1` with the feeder disabled produced an endless image
    series.** A flatbed Source now sets `PendingXfers = 1` for an indeterminate
    request and ends the series after one image.
+8. **`MSG_CLOSEDS` left a stale handler when the certification tool supplied a
+   different application id than `MSG_OPENDS`.** The next `MSG_OPENDS` returned
+   `TWCC_OPERATIONERROR` with a duplicate dictionary key. Close now matches the
+   handler by identity when the id differs, and `MSG_OPENDS` replaces a stale
+   connection instead of throwing.
+9. **Closing the Data Source also removed the DSM entry point.** The stress,
+   non-UI transfer, and UI transfer suites then failed `MSG_ENABLEDS` with
+   `TWCC_OPERATIONERROR` because `DsmInvoke` had no `DSM_Entry` pointer. The
+   DSM entry is now kept until the Source Manager replaces it on the next load.
+10. **`ICAP_COMPRESSION` did not advertise RESET in native transfer mode.** The
+    `090 MSG_RESET` suite returned `TWCC_CAPBADOPERATION`. The capability now
+    always advertises `SET`/`RESET`; native transfer still limits the value to
+    `TWCP_NONE`.
 
-Regression coverage: 435 `Saraff.Twain.DS` tests and 23 Screen DS tests on
-net48 and net8. The full 2.4 certification re-run requires installing the 2.0.5
-MSI from an elevated account; the integration and certification suites cannot
-update `%WINDIR%\twain_64` otherwise.
+Regression coverage: 438 `Saraff.Twain.DS` tests and 23 Screen DS tests on
+net48 and net8.
+
+Certification result: all four 2.0.9 payloads (net48-x64, net8-x64,
+net48-x86, net8-x86) passed TWAIN 2.4 self-certification on 2026-11-30. All
+required suites (`010`-`090`) pass; the optional `100 TWAIN Direct Badge` suite
+still reports missing TWAIN Direct features and does not affect certification.
+The available reports are at
+`%USERPROFILE%\Desktop\TWAIN Self Certification\Saraff_Screen_DS_v02.00_\WINDOWS_64`
+as `net48-x64-20261130.txt` and `net8-x64-20261130.txt`, and under `WINDOWS_32`
+as `net8-x86-20261130.txt`. The net48-x86 run also passed, but its report was
+overwritten by the net8-x86 run and should be regenerated for the certification
+package.
 
 ## Certification findings (fixed in 2.0.4)
 
@@ -176,11 +198,11 @@ structure mistakes were found and fixed while adding the DSM tests:
 The following still need the official TWAIN 2.4 Certification Test Suite and
 clean Windows 10/11 machines (x86 and x64):
 
-- Re-run the official TWAIN 2.4 certification tool against the installed 2.0.5
-  payload (net48 and net8, x64 and x86) and attach the passing report. The
-  defects found against 2.0.4 are fixed, but the final certification run needs
-  an elevated MSI installation.
-- 32-bit payload and a 32-bit DSM; the local integration run exercises x64 only.
+- All four 2.0.9 payloads passed on 2026-11-30. Keep the net48-x64, net8-x64,
+  and net8-x86 reports; regenerate the net48-x86 report (it was overwritten by
+  the net8-x86 run) for the certification package.
+- The 32-bit tool and DSM are verified with both net48-x86 and net8-x86
+  payloads.
 - DSM versions other than the installed 2.3 (`twaindsm.dll` 2.3.0.0 ships in the
   merge module and on current Windows installations).
 - Monitor selection, per-monitor DPI virtualization, RDP, locked desktop, and

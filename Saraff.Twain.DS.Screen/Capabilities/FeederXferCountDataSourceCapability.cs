@@ -7,8 +7,8 @@ namespace Saraff.Twain.DS.Screen.Capabilities {
         public const TwCap CapId = (TwCap)0x8001;
 
         public FeederXferCountDataSourceCapability() {
-            this.CoreValue = 1;
-            DefaultValue<short> _default = 1;
+            this.CoreValue = 2;
+            DefaultValue<short> _default = 2;
             this.Value = _default;
         }
     }

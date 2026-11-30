@@ -1,7 +1,7 @@
 ﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="Saraff Screen DS"
            Manufacturer="SARAFF"
-           Version="2.0.5"
+           Version="2.0.9"
            Language="1033"
            UpgradeCode="$(var.UpgradeCode)"
            Scope="perMachine"
@@ -70,7 +70,7 @@
         <RegistryKey Root="HKLM" Key="SOFTWARE\SARAFF\ScreenDS\$(var.Arch)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
           <RegistryValue Name="net48" Type="string" Value="1" KeyPath="yes" />
           <RegistryValue Name="Arch" Type="string" Value="$(var.Arch)" />
-          <RegistryValue Name="Version" Type="string" Value="2.0.5" />
+          <RegistryValue Name="Version" Type="string" Value="2.0.9" />
         </RegistryKey>
       </Component>
     </ComponentGroup>
@@ -113,7 +113,7 @@
         <RegistryKey Root="HKLM" Key="SOFTWARE\SARAFF\ScreenDS\$(var.Arch)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
           <RegistryValue Name="net8" Type="string" Value="1" KeyPath="yes" />
           <RegistryValue Name="Arch" Type="string" Value="$(var.Arch)" />
-          <RegistryValue Name="Version" Type="string" Value="2.0.5" />
+          <RegistryValue Name="Version" Type="string" Value="2.0.9" />
         </RegistryKey>
       </Component>
     </ComponentGroup>

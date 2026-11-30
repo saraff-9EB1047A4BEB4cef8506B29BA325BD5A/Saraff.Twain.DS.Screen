@@ -1,4 +1,4 @@
-# План исправления ошибок сертификации TWAIN 2.4
+﻿# План исправления ошибок сертификации TWAIN 2.4
 
 ## 1. Цель
 
@@ -295,19 +295,25 @@ dotnet test tests\Saraff.Twain.DS.Tests\Saraff.Twain.DS.Tests.csproj -c Release 
 
 Реализовано в рабочих копиях (без коммитов):
 
-- Framework `Saraff.Twain.DS` 1.3.0:
+- Framework `Saraff.Twain.DS` 1.3.3:
   - `CAP_SUPPORTEDDATS` -> `TWTY_UINT32` + приведение enum к числовому типу;
   - повторный `DAT_ENTRYPOINT/MSG_SET` заменяет запись вместо `Add`;
   - `MSG_ENABLEDSUIONLY`, `IsUIOnly`, `BADPROTOCOL` для недопустимых сообщений
     image-DAT;
   - `CAP_XFERCOUNT` default/reset `-1`;
-  - обновлены unit-тесты: 435/435 проходят.
-- `Saraff.Twain.DS.BitmapSource` 2.1.3:
-  - зависимость от `Saraff.Twain.DS` 1.3.0;
+  - `MSG_CLOSEDS` находит handler по identity, если `appId.Id` отличается;
+    повторный `MSG_OPENDS` заменяет устаревшее соединение;
+  - закрытие DS не удаляет `DSM_Entry` (иначе `MSG_ENABLEDS` падает с
+    `OPERATIONERROR`);
+  - `ICAP_COMPRESSION` всегда поддерживает `SET`/`RESET`, включая native;
+  - обновлены unit-тесты: 438/438 проходят.
+- `Saraff.Twain.DS.BitmapSource` 2.1.6:
+  - зависимость от `Saraff.Twain.DS` 1.3.3;
   - 162/162 теста проходят (net48 и net8).
-- Screen DS 2.0.5:
+- Screen DS 2.0.9:
   - feeder capacity/remaining разделены, `FEEDERXFERCOUNT` поддерживает
-    `RESET`;
+    `RESET`; ёмкость по умолчанию 2, чтобы `CAP_XFERCOUNT = -1` с feeder
+    отдавал несколько изображений;
   - flatbed `CAP_XFERCOUNT <= 0` завершает серию после одного изображения;
   - UI-only режим блокирует кнопку Acquire;
   - 23/23 unit-теста проходят (net48 и net8);
@@ -315,8 +321,11 @@ dotnet test tests\Saraff.Twain.DS.Tests\Saraff.Twain.DS.Tests.csproj -c Release 
   - MSI x86/x64 пересобраны;
   - добавлены integration-тесты на переоткрытие DSM, `SUPPORTEDDATS`,
     `XFERCOUNT = -1`, `ENABLEDSUIONLY` и повторный feeder.
-- Осталось: установить MSI 2.0.5 с правами администратора и прогнать
-  `twaincscert` для net48/net8 x64/x86, а также CI-прогон integration-тестов.
+- Сертификация: все четыре варианта 2.0.9 (net48-x64, net8-x64, net48-x86,
+  net8-x86) прошли 30.11.2026 («The scanner passed TWAIN Certification», все
+  обязательные сюиты `010-090`); `100 Badge` остаётся необязательным. Отчёт
+  net48-x86 был перезаписан прогоном net8-x86 и требует повторной генерации
+  для пакета сертификации.
 
 ## 7. Критерий готовности
 

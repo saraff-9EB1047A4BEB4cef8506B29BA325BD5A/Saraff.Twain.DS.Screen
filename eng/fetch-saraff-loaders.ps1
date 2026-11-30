@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param(
-    [string]$Version = '1.3.0',
+    [string]$Version = '1.3.3',
     [string]$Destination,
     [string]$LocalRoot,
     [switch]$SkipHashCheck
@@ -18,22 +18,22 @@ $artifacts = @(
     @{
         Runtime = 'net48'; Arch = 'x64'
         File = "Saraff.Twain.DS-$Version-net48-x64.zip"
-        Hash = '291e7da2a61c199c6c15526e9e8242a52db957dcf26eb23bdccbf36dca819138'
+        Hash = '4e3df591ff9f184b224bec4b1044b22cb3a4d7036027a3555b1f9974b22d6f42'
     },
     @{
         Runtime = 'net48'; Arch = 'x86'
         File = "Saraff.Twain.DS-$Version-net48-x86.zip"
-        Hash = '6e6196046e512e65c9545652e38738cd69622ba3c0142b4ca17da02a61dc8d74'
+        Hash = '8d11b19605c16d48531ceac65270f20a9b07ba80db41194396727bb6a986f359'
     },
     @{
         Runtime = 'net8'; Arch = 'x64'
         File = "Saraff.Twain.DS-$Version-net8-x64.zip"
-        Hash = '903cdb635b1e4c46705a51a427f43cd988af9cdab40cf712bd012c597fd74865'
+        Hash = 'e79d88dd6f1a4707667c251c7ac728060993d9ab18b0cd5b5308c49b82748699'
     },
     @{
         Runtime = 'net8'; Arch = 'x86'
         File = "Saraff.Twain.DS-$Version-net8-x86.zip"
-        Hash = 'afc1c2c105611332cec21d708ede4be610b44d882a593ff4b87b5c90c7b6b443'
+        Hash = '493a6e014779bcded82fccaa38f4e349ad4e34f250ccc5f409f0681eb6e66aed'
     }
 )
 

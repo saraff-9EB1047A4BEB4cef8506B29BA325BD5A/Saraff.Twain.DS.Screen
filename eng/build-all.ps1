@@ -1,6 +1,6 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
-    [string]$FrameworkVersion = '1.3.0',
+    [string]$FrameworkVersion = '1.3.3',
     [switch]$RefreshLoaders
 )
 

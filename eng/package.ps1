@@ -9,7 +9,7 @@ param(
     [string]$Arch,
 
     [string]$Configuration = 'Release',
-    [string]$FrameworkVersion = '1.3.0',
+    [string]$FrameworkVersion = '1.3.3',
     [string]$OutputRoot
 )
 
@@ -49,7 +49,7 @@ Get-ChildItem -LiteralPath $payload -Recurse -File |
 $screenAssembly = Join-Path $buildOutput 'Saraff.Twain.DS.Screen.dll'
 $bitmapAssembly = Join-Path $buildOutput 'Saraff.Twain.DS.BitmapSource.dll'
 if(-not (Test-Path -LiteralPath $bitmapAssembly)) {
-    $bitmapAssembly = Join-Path $env:USERPROFILE ".nuget\packages\saraff.twain.ds.bitmapsource\2.1.3\lib\$tfm\Saraff.Twain.DS.BitmapSource.dll"
+    $bitmapAssembly = Join-Path $env:USERPROFILE ".nuget\packages\saraff.twain.ds.bitmapsource\2.1.6\lib\$tfm\Saraff.Twain.DS.BitmapSource.dll"
 }
 
 foreach($file in @($screenAssembly, $bitmapAssembly)) {

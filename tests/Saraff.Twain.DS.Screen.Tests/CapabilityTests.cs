@@ -68,7 +68,7 @@ namespace Saraff.Twain.DS.Screen.Tests {
             Assert.AreEqual(TwType.Int16, _info.Type);
             Assert.AreEqual(TwOn.One, _info.Get);
             Assert.AreEqual(TwQC.Get | TwQC.GetCurrent | TwQC.GetDefault | TwQC.Set | TwQC.Reset, _info.SupportedOperations);
-            Assert.AreEqual((short)1, Convert.ToInt16(_capability.Value));
+            Assert.AreEqual((short)2, Convert.ToInt16(_capability.Value));
         }
 
         [TestMethod]
@@ -106,4 +106,3 @@ namespace Saraff.Twain.DS.Screen.Tests {
         }
     }
 }
-
