@@ -69,6 +69,8 @@ namespace Saraff.Twain.DS.Screen.IntegrationTests.Twain {
 
         public TwIdentity DataSourceIdentity => this._ds;
 
+        public IntPtr ParentHandle => this._parentHandle;
+
         public IReadOnlyList<TwIdentity> EnumeratedDataSources => this._enumerated;
 
         public bool IsEnabled => this._enabled;
@@ -194,6 +196,30 @@ namespace Saraff.Twain.DS.Screen.IntegrationTests.Twain {
                     TwDg.Control,
                     TwDat.UserInterface,
                     TwMsg.EnableDs,
+                    _pointer);
+                if(_rc == TwRc.Success) {
+                    this._enabled = true;
+                }
+                return _rc;
+            } finally {
+                Marshal.FreeHGlobal(_pointer);
+            }
+        }
+
+        public ushort EnableUIOnly() {
+            var _ui = new TwUserInterface {
+                ShowUI = 1,
+                ModalUI = 0,
+                hParent = this._parentHandle
+            };
+            var _pointer = TwainNative.StructureToPointer(_ui);
+            try {
+                var _rc = TwainNative.DsmEntry(
+                    this._appPointer,
+                    this._dsPointer,
+                    TwDg.Control,
+                    TwDat.UserInterface,
+                    TwMsg.EnableDsUIOnly,
                     _pointer);
                 if(_rc == TwRc.Success) {
                     this._enabled = true;

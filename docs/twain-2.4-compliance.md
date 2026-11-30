@@ -85,6 +85,47 @@ test IoC factory. The integration tests use a minimal TWAIN application harness
 documented structures and messages; it does not reference the Data Source
 assembly, so the installed payload is exercised as a black box.
 
+## Certification findings (fixed in 2.0.5)
+
+The official TWAIN 2.4 self-certification tool (`twaincscert` 2.4.11, x64)
+against the 2.0.4 net48-x64 payload reported the following defects. They are
+fixed in `Saraff.Twain.DS` 1.3.0, `Saraff.Twain.DS.BitmapSource` 2.1.3, and
+Screen DS 2.0.5:
+
+1. **`CAP_SUPPORTEDDATS` used `TWTY_UINT16`.** TWAIN 2.4 requires
+   `TWTY_UINT32`. The base library now declares a `TW_UINT32` array and
+   marshals each `TW_DAT` value into a 32-bit slot
+   (`Dsm_SupportedDatsUsesUInt32ItemType`).
+2. **Re-opening the Source after a DSM unload failed with
+   `TWCC_OPERATIONERROR`.** The Source Manager sends
+   `DAT_ENTRYPOINT/MSG_SET` again with the same DSM identity; the base library
+   used `Dictionary.Add` and threw on the duplicate key. It now replaces the
+   entry point for that identity
+   (`Dsm_ReopensAfterDataSourceManagerReload`).
+3. **`MSG_ENABLEDSUIONLY` returned `TWCC_BADPROTOCOL`.** The base library only
+   handled `MSG_ENABLEDS`. UI-only mode now enters state 5, shows the Source UI
+   without starting acquisition, rejects image-layout changes with
+   `TWCC_SEQERROR`, and accepts `MSG_DISABLEDS`
+   (`Dsm_EnableDsUIOnlyAllowsDisableAndRejectsLayoutChanges`).
+4. **`CAP_XFERCOUNT` defaulted to 1.** TWAIN 2.4 requires `-1` after
+   `MSG_OPENDS` and `MSG_RESET`
+   (`Dsm_XferCountDefaultAndResetAreMinusOne`).
+5. **Vendor `0x8001 FEEDERXFERCOUNT` advertised `MSG_SET` without `MSG_RESET`.**
+   The capability now supports `RESET` and keeps the configured capacity
+   independent from the remaining count of the current session.
+6. **A second feeder acquisition failed with `TWCC_BUMMER`.** The remaining
+   feeder count was stored in the capability and stayed at zero after a
+   completed series. It is now reset from the configured capacity on every
+   `MSG_ENABLEDS` (`Dsm_FeederCanBeEnabledAgainAfterASeries`).
+7. **`CAP_XFERCOUNT = -1` with the feeder disabled produced an endless image
+   series.** A flatbed Source now sets `PendingXfers = 1` for an indeterminate
+   request and ends the series after one image.
+
+Regression coverage: 435 `Saraff.Twain.DS` tests and 23 Screen DS tests on
+net48 and net8. The full 2.4 certification re-run requires installing the 2.0.5
+MSI from an elevated account; the integration and certification suites cannot
+update `%WINDIR%\twain_64` otherwise.
+
 ## Certification findings (fixed in 2.0.4)
 
 The integration suite exposed two non-compliance/memory-safety defects in the
@@ -135,7 +176,10 @@ structure mistakes were found and fixed while adding the DSM tests:
 The following still need the official TWAIN 2.4 Certification Test Suite and
 clean Windows 10/11 machines (x86 and x64):
 
-- The official TWAIN certification tool and logo compliance.
+- Re-run the official TWAIN 2.4 certification tool against the installed 2.0.5
+  payload (net48 and net8, x64 and x86) and attach the passing report. The
+  defects found against 2.0.4 are fixed, but the final certification run needs
+  an elevated MSI installation.
 - 32-bit payload and a 32-bit DSM; the local integration run exercises x64 only.
 - DSM versions other than the installed 2.3 (`twaindsm.dll` 2.3.0.0 ships in the
   merge module and on current Windows installations).

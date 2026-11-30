@@ -76,8 +76,52 @@ namespace Saraff.Twain.DS.Screen.Tests {
                 Assert.IsNotNull(_first);
                 Assert.IsNotNull(_second);
                 Assert.IsNull(Acquire(_dataSource));
-                Assert.AreEqual((short)0, Convert.ToInt16(_dataSource[FeederXferCountDataSourceCapability.CapId].Value));
+                Assert.AreEqual((short)2, Convert.ToInt16(_dataSource[FeederXferCountDataSourceCapability.CapId].Value));
+                Assert.AreEqual(0, (int)TestDataSource.GetNonPublicField(_dataSource, "_feederRemaining"));
             }
+        }
+
+        [TestMethod]
+        public void PreparePendingXfers_FeederCapacityIsReusableAcrossSessions() {
+            var _dataSource = TestDataSource.Create(new FakeScreenService {
+                Bounds = new Rectangle(0, 0, 200, 120),
+                Resolution = 96f
+            });
+            Prepare(_dataSource, 96f, 24);
+            _dataSource[TwCap.FeederEnabled].Value = true;
+            _dataSource[TwCap.XferCount].Value = (short)-1;
+            _dataSource[FeederXferCountDataSourceCapability.CapId].Value = (short)2;
+
+            TestDataSource.InvokeNonPublic(_dataSource, "PreparePendingXfers");
+            Assert.AreEqual((ushort)2, _dataSource.XferEnvironment.PendingXfers);
+            Assert.IsFalse(_dataSource.XferEnvironment.PendingXfersIndeterminate);
+
+            using(var _first = Acquire(_dataSource))
+            using(var _second = Acquire(_dataSource)) {
+                Assert.IsNotNull(_first);
+                Assert.IsNotNull(_second);
+                Assert.IsNull(Acquire(_dataSource));
+            }
+
+            TestDataSource.SetNonPublicField(_dataSource, "_feederRemaining", -1);
+            TestDataSource.InvokeNonPublic(_dataSource, "PreparePendingXfers");
+            Assert.AreEqual((ushort)2, _dataSource.XferEnvironment.PendingXfers);
+            Assert.AreEqual((short)2, Convert.ToInt16(_dataSource[FeederXferCountDataSourceCapability.CapId].Value));
+        }
+
+        [TestMethod]
+        public void PreparePendingXfers_FlatbedIndeterminateRequestsOneImage() {
+            var _dataSource = TestDataSource.Create(new FakeScreenService {
+                Bounds = new Rectangle(0, 0, 200, 120),
+                Resolution = 96f
+            });
+            Prepare(_dataSource, 96f, 24);
+            _dataSource[TwCap.XferCount].Value = (short)-1;
+
+            TestDataSource.InvokeNonPublic(_dataSource, "PreparePendingXfers");
+
+            Assert.IsFalse(_dataSource.XferEnvironment.PendingXfersIndeterminate);
+            Assert.AreEqual((ushort)1, _dataSource.XferEnvironment.PendingXfers);
         }
 
         private static void Prepare(ScreenDataSource dataSource, float resolution, ushort bitDepth) {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
 
@@ -43,6 +43,7 @@ namespace Saraff.Twain.DS.Screen.IntegrationTests.Twain {
         public const ushort CloseDs = 0x0402;
         public const ushort DisableDs = 0x0501;
         public const ushort EnableDs = 0x0502;
+        public const ushort EnableDsUIOnly = 0x0503;
         public const ushort EndXfer = 0x0701;
     }
 

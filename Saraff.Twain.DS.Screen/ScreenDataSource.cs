@@ -94,7 +94,11 @@ namespace Saraff.Twain.DS.Screen {
                 if(showUI) {
                     this._acquireForm = this.Factory.CreateInstance<Forms.AcquireForm>();
                     this._acquireForm.FormClosed += (sender, e) => this.OnCloseDSReq();
-                    this._acquireForm.AcquireCallback += (sender, e) => this.OnXferReady();
+                    if(this.IsUIOnly) {
+                        this._acquireForm.AcquisitionEnabled = false;
+                    } else {
+                        this._acquireForm.AcquireCallback += (sender, e) => this.OnXferReady();
+                    }
                     this._acquireForm.ShowInTaskbar = false;
                     this._acquireForm.StartPosition = FormStartPosition.CenterScreen;
                     this._acquireForm.Show();
@@ -129,26 +133,34 @@ namespace Saraff.Twain.DS.Screen {
         /// </summary>
         protected override void OnXferReady() {
             try {
-                if(this.IsFeederEnabled()) {
-                    var _available = this.GetFeederCount();
-                    var _xferCount = this.GetXferCount();
-
-                    if(_available < 0) {
-                        this._feederRemaining = -1;
-                        this.XferEnvironment.PendingXfersIndeterminate = true;
-                    } else if(_available == 0) {
-                        this._feederRemaining = 0;
-                        this.XferEnvironment.PendingXfers = 0;
-                    } else {
-                        this._feederRemaining = _xferCount > 0 ? Math.Min(_available, _xferCount) : _available;
-                        this.XferEnvironment.PendingXfers = (ushort)Math.Min(this._feederRemaining, ushort.MaxValue);
-                    }
-                }
+                this.PreparePendingXfers();
             } catch(Exception ex) {
                 this.Log?.Write(ex);
             }
 
             base.OnXferReady();
+        }
+
+        private void PreparePendingXfers() {
+            if(this.IsFeederEnabled()) {
+                if(this._feederRemaining < 0) {
+                    var _capacity = this.GetFeederCount();
+                    this._feederRemaining = _capacity > 0 ? _capacity : 1;
+                }
+
+                var _xferCount = this.GetXferCount();
+                if(_xferCount > 0) {
+                    this._feederRemaining = Math.Min(this._feederRemaining, _xferCount);
+                }
+
+                this.XferEnvironment.PendingXfersIndeterminate = false;
+                this.XferEnvironment.PendingXfers = (ushort)Math.Min(this._feederRemaining, ushort.MaxValue);
+            } else if(this.GetXferCount() <= 0) {
+                // A flatbed Source produces one image per session even when the
+                // application asks for an indeterminate series.
+                this.XferEnvironment.PendingXfersIndeterminate = false;
+                this.XferEnvironment.PendingXfers = 1;
+            }
         }
 
         protected override void OnResetXfer() {
@@ -246,7 +258,6 @@ namespace Saraff.Twain.DS.Screen {
 
                     if(this.IsFeederEnabled() && this._feederRemaining > 0) {
                         this._feederRemaining--;
-                        this[FeederXferCountDataSourceCapability.CapId].Value = (short)this._feederRemaining;
                     }
 
                     return _image;

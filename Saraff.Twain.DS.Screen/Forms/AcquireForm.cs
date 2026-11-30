@@ -142,5 +142,10 @@ namespace Saraff.Twain.DS.Screen.Forms {
         }
 
         public event EventHandler AcquireCallback;
+
+        public bool AcquisitionEnabled {
+            get => this.acquireButton.Enabled;
+            set => this.acquireButton.Enabled = value;
+        }
     }
 }

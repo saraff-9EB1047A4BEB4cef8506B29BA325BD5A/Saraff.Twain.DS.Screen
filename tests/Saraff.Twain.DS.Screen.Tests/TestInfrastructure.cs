@@ -119,6 +119,14 @@ namespace Saraff.Twain.DS.Screen.Tests {
             _field.SetValue(instance, value);
         }
 
+        public static object GetNonPublicField(object instance, string name) {
+            var _field = FindField(instance.GetType(), name);
+            if(_field == null) {
+                throw new MissingFieldException(instance.GetType().FullName, name);
+            }
+            return _field.GetValue(instance);
+        }
+
         public static object InvokeNonPublic(object instance, string name, params object[] args) {
             var _method = FindMethod(instance.GetType(), name, args.Length);
             if(_method == null) {

@@ -91,15 +91,15 @@ dotnet test tests\Saraff.Twain.DS.Screen.IntegrationTests -c Release `
 ```
 
 `eng\integration-test.ps1 -Install` installs the built x64 MSI first. The UI
-test also requires `SARAFF_SCREEN_DS_UI_TESTS=1`. With the net8 2.0.4 variant
-installed, the installed-source suite reports 22 passing tests and 1 skipped
-(the opt-in UI test). With the net48 variant it reports 21 passing and 2
-skipped: the opt-in UI test and the net8 runtimeconfig check, which does not
-apply to the .NET Framework payload. The two strict checks
+test also requires `SARAFF_SCREEN_DS_UI_TESTS=1`. Screen DS 2.0.5 adds five
+certification regression tests (DSM reload, `CAP_SUPPORTEDDATS` item type,
+`CAP_XFERCOUNT = -1`, `MSG_ENABLEDSUIONLY`, and feeder re-enable). The exact
+passing/skipped counts are updated by the CI install job after the 2.0.5 MSI is
+installed. The two strict checks
 (`Dsm_SetupFileXferDoesNotOverwriteStandardBuffer` and
 `Dsm_ImageInfoUsesStandardTwainFieldOrder`) skip automatically on older installs
-and run on 2.0.4+. See `docs\twain-2.4-compliance.md` for the requirement-to-test
-mapping and the certification findings.
+and run on 2.0.4+. See `docs\twain-2.4-compliance.md` for the
+requirement-to-test mapping and the certification findings.
 
 ## CI and releases
 
@@ -116,14 +116,16 @@ and their SHA-256 checksums. The tag must match `AssemblyVersion` in
 version in `installer\ScreenDS.wxs`; `eng\verify-version.ps1` enforces this.
 
 ```powershell
-git tag v2.0.4
-git push origin v2.0.4
+git tag v2.0.5
+git push origin v2.0.5
 ```
 
 ## Loaders and net8 runtimeconfig
 
-`eng\fetch-saraff-loaders.ps1` downloads the official `v1.2.2` archives and
-verifies their SHA-256 hashes. For net8 it adds
+The repository includes the official `vendor\saraff\1.3.0` loader payload.
+`eng\fetch-saraff-loaders.ps1` refreshes it from the published GitHub release
+and verifies the SHA-256 hashes; run it after the `Saraff.Twain.DS` 1.3.0
+release is published. For net8 the script adds
 `Microsoft.WindowsDesktop.App 8.0.0` to
 `Saraff.Twain.DSX_{arch}.runtimeconfig.json`; the released file only declares
 `Microsoft.NETCore.App`, while `Saraff.Twain.DS` and

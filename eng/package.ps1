@@ -9,6 +9,7 @@ param(
     [string]$Arch,
 
     [string]$Configuration = 'Release',
+    [string]$FrameworkVersion = '1.3.0',
     [string]$OutputRoot
 )
 
@@ -19,7 +20,7 @@ if([string]::IsNullOrWhiteSpace($OutputRoot)) {
 }
 $project = Join-Path $repoRoot 'Saraff.Twain.DS.Screen\Saraff.Twain.DS.Screen.csproj'
 $tfm = if($Runtime -eq 'net48') { 'net48' } else { 'net8.0-windows7.0' }
-$vendor = Join-Path $repoRoot "vendor\saraff\1.2.2\$Runtime\$Arch"
+$vendor = Join-Path $repoRoot "vendor\saraff\$FrameworkVersion\$Runtime\$Arch"
 $payload = Join-Path $OutputRoot "$Runtime-$Arch"
 $buildOutput = Join-Path $repoRoot "Saraff.Twain.DS.Screen\bin\$Configuration\$tfm"
 
@@ -48,7 +49,7 @@ Get-ChildItem -LiteralPath $payload -Recurse -File |
 $screenAssembly = Join-Path $buildOutput 'Saraff.Twain.DS.Screen.dll'
 $bitmapAssembly = Join-Path $buildOutput 'Saraff.Twain.DS.BitmapSource.dll'
 if(-not (Test-Path -LiteralPath $bitmapAssembly)) {
-    $bitmapAssembly = Join-Path $env:USERPROFILE ".nuget\packages\saraff.twain.ds.bitmapsource\2.1.2\lib\$tfm\Saraff.Twain.DS.BitmapSource.dll"
+    $bitmapAssembly = Join-Path $env:USERPROFILE ".nuget\packages\saraff.twain.ds.bitmapsource\2.1.3\lib\$tfm\Saraff.Twain.DS.BitmapSource.dll"
 }
 
 foreach($file in @($screenAssembly, $bitmapAssembly)) {

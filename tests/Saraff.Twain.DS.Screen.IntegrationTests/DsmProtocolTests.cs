@@ -291,6 +291,122 @@ namespace Saraff.Twain.DS.Screen.IntegrationTests {
         }
 
         [TestMethod]
+        public void Dsm_FeederXferCountSupportsReset() {
+            TestEnvironment.RequireInstalledDirectory();
+            TestEnvironment.RequireInstalledVersion(new Version(2, 0, 5), "Dsm_FeederXferCountSupportsReset");
+
+            TwainRunner.Run(session => {
+                var _support = session.QuerySupport(TwCap.FeederXferCount);
+                Assert.AreNotEqual(0u, _support & TwQc.Get, "FEEDERXFERCOUNT must support MSG_GET.");
+                Assert.AreNotEqual(0u, _support & TwQc.Set, "FEEDERXFERCOUNT must support MSG_SET.");
+                Assert.AreNotEqual(0u, _support & TwQc.Reset, "FEEDERXFERCOUNT must support MSG_RESET.");
+
+                session.SetOneInt16(TwCap.FeederXferCount, 2);
+                Assert.AreEqual((short)2, Convert.ToInt16(session.GetCapability(TwCap.FeederXferCount, TwMsg.GetCurrent).Value));
+                session.ResetCapability(TwCap.FeederXferCount);
+                Assert.AreEqual((short)1, Convert.ToInt16(session.GetCapability(TwCap.FeederXferCount, TwMsg.GetCurrent).Value));
+            });
+        }
+
+        [TestMethod]
+        public void Dsm_ReopensAfterDataSourceManagerReload() {
+            TestEnvironment.RequireInstalledDirectory();
+            TestEnvironment.RequireInstalledVersion(new Version(2, 0, 5), "Dsm_ReopensAfterDataSourceManagerReload");
+
+            TwainRunner.Run(session => {
+                var _parent = session.ParentHandle;
+                session.Dispose();
+
+                using(var _second = new TwainSession(_parent)) {
+                    Assert.AreEqual(TestEnvironment.ProductName, _second.DataSourceIdentity.ProductName);
+                    _second.AssertEnabled();
+                    Assert.AreEqual(TwRc.Success, _second.Disable(), "MSG_DISABLEDS after a DSM reload");
+                }
+            });
+        }
+
+        [TestMethod]
+        public void Dsm_SupportedDatsUsesUInt32ItemType() {
+            TestEnvironment.RequireInstalledDirectory();
+            TestEnvironment.RequireInstalledVersion(new Version(2, 0, 5), "Dsm_SupportedDatsUsesUInt32ItemType");
+
+            TwainRunner.Run(session => {
+                var _container = session.GetCapability(TwCap.SupportedDats);
+
+                Assert.AreEqual(TwConType.Array, _container.ContainerType);
+                Assert.AreEqual(TwType.UInt32, _container.ItemType, "CAP_SUPPORTEDDATS must be an array of TW_UINT32.");
+            });
+        }
+
+        [TestMethod]
+        public void Dsm_XferCountDefaultAndResetAreMinusOne() {
+            TestEnvironment.RequireInstalledDirectory();
+            TestEnvironment.RequireInstalledVersion(new Version(2, 0, 5), "Dsm_XferCountDefaultAndResetAreMinusOne");
+
+            TwainRunner.Run(session => {
+                Assert.AreEqual(
+                    (short)-1,
+                    Convert.ToInt16(session.GetCapability(TwCap.XferCount, TwMsg.GetCurrent).Value),
+                    "CAP_XFERCOUNT must default to -1 after OPENDS.");
+
+                session.ResetCapability(TwCap.XferCount);
+                Assert.AreEqual(
+                    (short)-1,
+                    Convert.ToInt16(session.GetCapability(TwCap.XferCount, TwMsg.GetCurrent).Value),
+                    "CAP_XFERCOUNT must reset to -1.");
+            });
+        }
+
+        [TestMethod]
+        public void Dsm_EnableDsUIOnlyAllowsDisableAndRejectsLayoutChanges() {
+            TestEnvironment.RequireInstalledDirectory();
+            TestEnvironment.RequireInstalledVersion(new Version(2, 0, 5), "Dsm_EnableDsUIOnlyAllowsDisableAndRejectsLayoutChanges");
+
+            TwainRunner.Run(session => {
+                Assert.AreEqual(TwRc.Success, session.EnableUIOnly(), "MSG_ENABLEDSUIONLY");
+                Assert.IsTrue(session.IsEnabled, "MSG_ENABLEDSUIONLY must enter the enabled state.");
+
+                var _rc = session.SetImageLayout(new RectangleF(0f, 0f, 1f, 1f));
+                Assert.AreEqual(TwRc.Failure, _rc, "DAT_IMAGELAYOUT/MSG_SET must fail while the Source is enabled.");
+                Assert.AreEqual(TwCc.SeqError, session.GetCondition(), "DAT_IMAGELAYOUT/MSG_SET must report TWCC_SEQERROR.");
+
+                Assert.AreEqual(TwRc.Success, session.Disable(), "MSG_DISABLEDS");
+                Assert.IsFalse(session.IsEnabled);
+            });
+        }
+
+        [TestMethod]
+        public void Dsm_FeederCanBeEnabledAgainAfterASeries() {
+            TestEnvironment.RequireInstalledDirectory();
+            TestEnvironment.RequireInstalledVersion(new Version(2, 0, 5), "Dsm_FeederCanBeEnabledAgainAfterASeries");
+            TestEnvironment.EnsureScreenCaptureAvailable();
+
+            TwainRunner.Run(session => {
+                session.SetOneBool(TwCap.FeederEnabled, true);
+                session.SetOneInt16(TwCap.XferCount, 1);
+                session.AssertEnabled();
+                session.GetImageInfo();
+                IntPtr _handle;
+                Assert.AreEqual(TwRc.XferDone, session.GetNativeTransfer(out _handle));
+                if(_handle != IntPtr.Zero) {
+                    TwainNative.GlobalFree(_handle);
+                }
+                var _pending = session.EndXfer();
+                Assert.AreEqual((ushort)0, _pending.Count);
+                session.AssertSuccess(session.Disable(), 0, "MSG_DISABLEDS");
+
+                session.AssertEnabled();
+                Assert.AreEqual(TwRc.XferDone, session.GetNativeTransfer(out _handle));
+                if(_handle != IntPtr.Zero) {
+                    TwainNative.GlobalFree(_handle);
+                }
+                _pending = session.EndXfer();
+                Assert.AreEqual((ushort)0, _pending.Count, "A new feeder session must start with a fresh capacity.");
+                session.AssertSuccess(session.Disable(), 0, "MSG_DISABLEDS");
+            });
+        }
+
+        [TestMethod]
         public void Dsm_RejectsUnknownCapability() {
             TestEnvironment.RequireInstalledDirectory();
 
@@ -308,9 +424,3 @@ namespace Saraff.Twain.DS.Screen.IntegrationTests {
         }
     }
 }
-
-
-
-
-
-

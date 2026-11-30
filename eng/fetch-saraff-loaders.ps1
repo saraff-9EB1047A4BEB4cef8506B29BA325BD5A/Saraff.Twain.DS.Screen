@@ -1,7 +1,9 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
-    [string]$Version = '1.2.2',
-    [string]$Destination
+    [string]$Version = '1.3.0',
+    [string]$Destination,
+    [string]$LocalRoot,
+    [switch]$SkipHashCheck
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,23 +17,23 @@ $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) "saraff-loaders-$Version
 $artifacts = @(
     @{
         Runtime = 'net48'; Arch = 'x64'
-        File = 'Saraff.Twain.DS-1.2.2-net48-x64.zip'
-        Hash = 'fa615bced09b8c080d0e02a43bf17c11a62a6673d5aecf536c21adb6a5496770'
+        File = "Saraff.Twain.DS-$Version-net48-x64.zip"
+        Hash = '291e7da2a61c199c6c15526e9e8242a52db957dcf26eb23bdccbf36dca819138'
     },
     @{
         Runtime = 'net48'; Arch = 'x86'
-        File = 'Saraff.Twain.DS-1.2.2-net48-x86.zip'
-        Hash = '0f4db1b1dea3f00411e702cc4de76117004abf4b79c7245846d0b1dfca1a7b73'
+        File = "Saraff.Twain.DS-$Version-net48-x86.zip"
+        Hash = '6e6196046e512e65c9545652e38738cd69622ba3c0142b4ca17da02a61dc8d74'
     },
     @{
         Runtime = 'net8'; Arch = 'x64'
-        File = 'Saraff.Twain.DS-1.2.2-net8-x64.zip'
-        Hash = '51b87c292cbaba91951da1c877d7890440b8fabf46ff9ea1ebcd5b84f02ad3c4'
+        File = "Saraff.Twain.DS-$Version-net8-x64.zip"
+        Hash = '903cdb635b1e4c46705a51a427f43cd988af9cdab40cf712bd012c597fd74865'
     },
     @{
         Runtime = 'net8'; Arch = 'x86'
-        File = 'Saraff.Twain.DS-1.2.2-net8-x86.zip'
-        Hash = 'de0097e5de846aac11c40add4bf8c19c4c7d844fed6c8e3171fb06e74822ce40'
+        File = "Saraff.Twain.DS-$Version-net8-x86.zip"
+        Hash = 'afc1c2c105611332cec21d708ede4be610b44d882a593ff4b87b5c90c7b6b443'
     }
 )
 
@@ -42,14 +44,28 @@ foreach($artifact in $artifacts) {
     $url = "https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.DS/releases/download/v$Version/$($artifact.File)"
     $zipPath = Join-Path $tempRoot $artifact.File
 
+    if(-not [string]::IsNullOrWhiteSpace($LocalRoot)) {
+        $localZip = Join-Path $LocalRoot $artifact.File
+        if(Test-Path -LiteralPath $localZip) {
+            Copy-Item -LiteralPath $localZip -Destination $zipPath -Force
+        }
+    }
+
     if(-not (Test-Path -LiteralPath $zipPath)) {
         Write-Host "Downloading $($artifact.File)..."
         Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zipPath -TimeoutSec 180
     }
 
-    $actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zipPath).Hash.ToLowerInvariant()
-    if($actualHash -ne $artifact.Hash) {
-        throw "SHA-256 mismatch for $($artifact.File): $actualHash"
+    if($SkipHashCheck) {
+        Write-Host "Skipping SHA-256 check for $($artifact.File)"
+    } else {
+        if([string]::IsNullOrWhiteSpace($artifact.Hash)) {
+            throw "SHA-256 hash is not configured for $($artifact.File)"
+        }
+        $actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zipPath).Hash.ToLowerInvariant()
+        if($actualHash -ne $artifact.Hash) {
+            throw "SHA-256 mismatch for $($artifact.File): $actualHash"
+        }
     }
 
     $target = Join-Path $destinationRoot (Join-Path $artifact.Runtime $artifact.Arch)

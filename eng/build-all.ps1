@@ -1,5 +1,8 @@
 [CmdletBinding()]
-param()
+param(
+    [string]$FrameworkVersion = '1.3.0',
+    [switch]$RefreshLoaders
+)
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -14,12 +17,17 @@ try {
     Pop-Location
 }
 
-& (Join-Path $PSScriptRoot 'fetch-saraff-loaders.ps1')
 & (Join-Path $PSScriptRoot 'fetch-wix-extensions.ps1')
+$loaders = Join-Path $repoRoot "vendor\saraff\$FrameworkVersion"
+if($RefreshLoaders -or -not (Test-Path -LiteralPath $loaders)) {
+    & (Join-Path $PSScriptRoot 'fetch-saraff-loaders.ps1') -Version $FrameworkVersion
+} else {
+    Write-Host "Using checked-in loaders: $loaders"
+}
 
 foreach($runtime in @('net48', 'net8')) {
     foreach($arch in @('x86', 'x64')) {
-        & (Join-Path $PSScriptRoot 'package.ps1') -Runtime $runtime -Arch $arch
+        & (Join-Path $PSScriptRoot 'package.ps1') -Runtime $runtime -Arch $arch -FrameworkVersion $FrameworkVersion
     }
 }
 
