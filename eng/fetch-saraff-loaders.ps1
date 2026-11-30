@@ -18,22 +18,22 @@ $artifacts = @(
     @{
         Runtime = 'net48'; Arch = 'x64'
         File = "Saraff.Twain.DS-$Version-net48-x64.zip"
-        Hash = '4e3df591ff9f184b224bec4b1044b22cb3a4d7036027a3555b1f9974b22d6f42'
+        Hash = 'f0dede6809edd2c4992a84f4f41b00fc507dfe9276c558eed72d3d71f39c7b1f'
     },
     @{
         Runtime = 'net48'; Arch = 'x86'
         File = "Saraff.Twain.DS-$Version-net48-x86.zip"
-        Hash = '8d11b19605c16d48531ceac65270f20a9b07ba80db41194396727bb6a986f359'
+        Hash = 'b4925f203c8883edfda159b3a6e74d64e248b88cd56ac6ddd4294df926e2bcf3'
     },
     @{
         Runtime = 'net8'; Arch = 'x64'
         File = "Saraff.Twain.DS-$Version-net8-x64.zip"
-        Hash = 'e79d88dd6f1a4707667c251c7ac728060993d9ab18b0cd5b5308c49b82748699'
+        Hash = 'd90eb56951f202699209f163544833855680bff1ee67a3681c8fd104ef1fd254'
     },
     @{
         Runtime = 'net8'; Arch = 'x86'
         File = "Saraff.Twain.DS-$Version-net8-x86.zip"
-        Hash = '493a6e014779bcded82fccaa38f4e349ad4e34f250ccc5f409f0681eb6e66aed'
+        Hash = '55edeea3c4b8722b3f36535f5c7955e5c868507a05a4b1109f56c47f77cf8e27'
     }
 )
 
@@ -145,3 +145,4 @@ $manifest = [ordered]@{
 $manifestPath = Join-Path $destinationRoot 'manifest.json'
 $manifest | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
 Write-Host "Wrote $manifestPath"
+
